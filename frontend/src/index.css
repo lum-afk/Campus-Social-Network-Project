@@ -1,0 +1,18 @@
+/* Base styles shared by every page. Feature styles go next to their components. */
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.5;
+  color: #1c2321;
+  background: #f4f6f5;
+}
+
+main {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+h1 {
+  color: #0f6b5c;
+}
