@@ -17,7 +17,13 @@ export async function apiFetch(path, options = {}) {
   });
 
   const text = await response.text();
-  const data = text ? JSON.parse(text) : null;
+  let data = null;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    // Not JSON (for example the dev server's own error page): ignore the body,
+    // and the status number below still explains what went wrong.
+  }
 
   if (!response.ok) {
     throw new Error(data?.detail ?? `Request failed with status ${response.status}`);
