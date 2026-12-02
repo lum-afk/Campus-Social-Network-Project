@@ -20,10 +20,15 @@ class Settings(BaseSettings):
 
     # AI feature. Optional on purpose: the rest of Sila must start and work
     # when no model is configured or reachable.
-    llm_base_url: str | None = None
-    llm_api_key: str | None = None
-    llm_model: str | None = None
+    llm_base_url: str = ""
+    llm_api_key: str = ""
+    llm_model: str = ""
     llm_timeout_seconds: float = 20.0
+
+    @property
+    def ai_enabled(self) -> bool:
+        """True when a model is configured. The AI feature checks this before calling it."""
+        return bool(self.llm_base_url and self.llm_model)
 
 
 settings = Settings()
