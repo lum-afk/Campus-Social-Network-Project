@@ -1,7 +1,11 @@
 /* Base styles shared by every page. Feature styles go next to their components. */
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
   line-height: 1.5;
   color: #1c2321;
   background: #f4f6f5;
