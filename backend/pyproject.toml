@@ -19,3 +19,15 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+# Ruff's default rules, plus "I" to keep imports sorted.
+extend-select = ["I"]
+# B008 flags `x = Depends(...)` in arguments, but that is FastAPI's standard pattern.
+ignore = ["B008"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
