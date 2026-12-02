@@ -39,7 +39,7 @@ Simple is never an excuse to skip a requirement, and meeting a requirement is ne
 | Rich-text safety | **nh3** allow-list sanitizer on the backend | Named in the brief; removes anything not on our list, so scripts cannot run. | No (A1 promised server cleaning) |
 | AI | **openai** Python SDK with a configurable base URL | Lecture 20; works with LM Studio, OpenRouter or OpenAI by changing settings only. | No |
 | Python tools | **uv**, **Ruff** (lint + format), **pytest** | Taught in lecture 1; one tool each. | PoC used pip |
-| JavaScript tools | **ESLint** + **Prettier** | Required by the brief; ESLint comes with the Vite template. | New |
+| JavaScript tools | **ESLint** + **Prettier** | Required by the brief; added to the Vite app (the new Vite template ships a different linter, oxlint, which we replaced). | New |
 | CI | **GitHub Actions** | Runs lint and tests on every pull request, as in Assignment 1. | No |
 
 **Not in this release (keep it simple):** refresh tokens, database migrations (Alembic), real email sending, a message broker, Docker, public hosting.
@@ -60,7 +60,8 @@ Campus-Social-Network-Project/
 │   ├── .env.example           # every setting, no real secrets              (Mohammed)
 │   ├── pyproject.toml, uv.lock
 │   ├── app/
-│   │   ├── main.py            # C1: creates the app, adds routers, error handler
+│   │   ├── main.py            # C1: creates the app, adds routers, error handlers
+│   │   ├── health.py          # GET /api/v1/health; the example endpoint to copy (Mohammed)
 │   │   ├── core/              # shared helpers used by every feature
 │   │   │   ├── config.py      # Settings read from .env                      (Mohammed)
 │   │   │   ├── database.py    # engine, get_session, create tables, foreign keys ON (Mohammed)
@@ -71,7 +72,7 @@ Campus-Social-Network-Project/
 │   │   ├── auth/              # C2 identity: register, verify, login        (Fatima)
 │   │   ├── communities/       # C3 communities, memberships, official status (Fatima)
 │   │   ├── posts/             # C4 posts, audience, likes, comments          (Fatma)
-│   │   ├── drafts/            # C5 shared drafts + WebSocket                 (Mohammed)
+│   │   ├── drafts/            # C5 shared drafts + WebSocket; also rooms.py (Mohammed)
 │   │   ├── moderation/        # C6 reports, decisions, appeals, audit        (Salama)
 │   │   └── ai/                # C7 discussion summaries                     (Salama)
 │   ├── scripts/
