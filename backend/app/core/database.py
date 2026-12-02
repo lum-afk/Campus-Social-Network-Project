@@ -33,7 +33,12 @@ engine = make_engine(settings.database_url)
 
 
 def create_tables(target_engine: Engine = engine) -> None:
-    """Create every table defined with SQLModel(table=True), if it does not exist yet."""
+    """Create every table defined with SQLModel(table=True), if it does not exist yet.
+
+    Watch out: SQLModel only knows a table after its models.py has been imported.
+    Each feature's router.py imports its own models, and main.py imports every
+    router, so a new table appears as soon as its router is added to main.py.
+    """
     SQLModel.metadata.create_all(target_engine)
 
 

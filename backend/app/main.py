@@ -8,7 +8,7 @@ from fastapi.exceptions import RequestValidationError
 
 from app import health
 from app.core.database import create_tables
-from app.core.errors import validation_error_handler
+from app.core.errors import server_error_handler, validation_error_handler
 
 
 @asynccontextmanager
@@ -26,6 +26,7 @@ app = FastAPI(
 )
 
 app.add_exception_handler(RequestValidationError, validation_error_handler)
+app.add_exception_handler(Exception, server_error_handler)
 
 # Every feature adds its router here with the same /api/v1 prefix (one line each).
 app.include_router(health.router, prefix="/api/v1")
