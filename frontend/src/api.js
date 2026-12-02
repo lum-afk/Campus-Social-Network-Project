@@ -21,8 +21,11 @@ export async function apiFetch(path, options = {}) {
   try {
     data = text ? JSON.parse(text) : null;
   } catch {
-    // Not JSON (for example the dev server's own error page): ignore the body,
-    // and the status number below still explains what went wrong.
+    // Not JSON. On an error, ignore the body: the status number below explains it.
+    // On a success, something is set up wrong (for example the /api proxy is missing).
+    if (response.ok) {
+      throw new Error("The server's reply was not JSON. Is the backend running behind /api?");
+    }
   }
 
   if (!response.ok) {
