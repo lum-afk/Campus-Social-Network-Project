@@ -179,7 +179,7 @@ def delete_post(post_id: int,
 
 **Tools:** pytest and FastAPI `TestClient` (it can also open WebSockets). One command: `uv run pytest` from `backend/`.
 
-**Each test gets a fresh, empty database**, so tests never depend on each other (lecture 10: fixtures and isolation). Shared fixtures in `tests/conftest.py`: `client`, `session`, `make_user(role=...)`, `auth_headers(user)`.
+**Each test gets a fresh, empty database**, so tests never depend on each other (lecture 10: fixtures and isolation). Shared fixtures in `tests/conftest.py`: `client` and `session` (in the setup), plus `make_user(role=...)` and `auth_headers(user)` (added by Fatima together with the User model and login).
 
 **Test names point to the requirement they prove**, so `requirements-status.md` can link to them:
 
