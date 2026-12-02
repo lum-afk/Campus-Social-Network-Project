@@ -133,8 +133,9 @@ A save that is retried after it already worked also receives `draft.conflict`, b
 version is now out of date; the body in that reply is the retried text itself.
 
 **2. The connection drops and comes back.** The page reconnects by itself, waiting a little longer
-after each failed try (1, 2, 4, 8 … up to 30 seconds), so many pages do not all retry at the same
-moment. A reconnect is simply a new join: the server checks access again and sends `draft.state`,
+after each failed try (1, 2, 4, 8 … up to 30 seconds) plus a small random extra of up to one second
+(called jitter). Doubling the wait gives the server time to recover; the random extra spreads out
+pages that dropped at the same moment, so they do not all retry together. A reconnect is simply a new join: the server checks access again and sends `draft.state`,
 so the page always continues from the latest saved version.
 
 **3. A user who is not allowed.** They are refused when connecting (Section 1). If they lose
