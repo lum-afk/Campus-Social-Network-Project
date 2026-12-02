@@ -5,6 +5,8 @@ __pycache__/
 .pytest_cache/
 .coverage
 htmlcov/
+# Local database file (created when the backend starts)
+*.db
 # Secrets and machine-local settings
 .env
 .env.*
