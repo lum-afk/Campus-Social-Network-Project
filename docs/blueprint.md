@@ -1,8 +1,6 @@
 # Sila — Assignment 2 Blueprint
 
-**Status: DRAFT for team review.** When a teammate approves the pull request, this becomes the guide all four of us follow.
-
-**Why this file exists:** we each own a part of Sila and are graded on it in the oral exam. If we all build the same way, the parts fit together, every member can explain the code, and the examiner sees one clear architecture.
+**Purpose: alignment and avoiding conflicts.** Four of us build Sila in parallel. This file is what we agree on before coding, so our parts fit together, we use the same names and formats, and we do not overwrite each other's work.
 
 ---
 
@@ -37,7 +35,7 @@ Simple is never an excuse to skip a requirement, and meeting a requirement is ne
 | Live updates | **FastAPI WebSocket**, rooms kept in memory | Exactly lecture 17; one backend process is enough. | No |
 | Frontend | **React + Vite**, plain JavaScript, `useState` / `useEffect`, `fetch` | Exactly lectures 18–19. No Redux, no TypeScript. | No |
 | Pages | **React Router** | We need several pages (login, feed, community, draft); this is the standard way. | New |
-| Rich-text editor | **TipTap** (`@tiptap/react` with StarterKit; add the Link extension if StarterKit does not already include it) | Gives bold, headings, lists and links, and returns HTML. | New (proposal) |
+| Rich-text editor | **TipTap** (`@tiptap/react` with StarterKit; add the Link extension if StarterKit does not already include it) | Gives bold, headings, lists and links, and returns HTML. | New |
 | Rich-text safety | **nh3** allow-list sanitizer on the backend | Named in the brief; removes anything not on our list, so scripts cannot run. | No (A1 promised server cleaning) |
 | AI | **openai** Python SDK with a configurable base URL | Lecture 20; works with LM Studio, OpenRouter or OpenAI by changing settings only. | No |
 | Python tools | **uv**, **Ruff** (lint + format), **pytest** | Taught in lecture 1; one tool each. | PoC used pip |
@@ -69,7 +67,7 @@ Campus-Social-Network-Project/
 │   │   │   ├── errors.py      # one error format for the whole API          (Mohammed)
 │   │   │   ├── security.py    # hash/check password, create/read JWT        (Fatima)
 │   │   │   ├── deps.py        # get_current_user, role checks               (Fatima)
-│   │   │   └── sanitize.py    # clean_html() with the nh3 allow-list        (to confirm)
+│   │   │   └── sanitize.py    # clean_html() with the nh3 allow-list        (Fatma)
 │   │   ├── auth/              # C2 identity: register, verify, login        (Fatima)
 │   │   ├── communities/       # C3 communities, memberships, official status (Fatima)
 │   │   ├── posts/             # C4 posts, audience, likes, comments          (Fatma)
@@ -257,26 +255,15 @@ M4  Demo data, docs, diagrams, requirements status, fresh-clone test, tag assign
 - Fatima → Fatma, Mohammed, Salama: `is_approved_member()` and `is_organizer()`.
 - Fatma → Mohammed: `create_post(...)`, called when a draft is published.
 - Fatma → Salama: `can_view_post(...)`, used to choose what the AI may read and what users may report.
+- Fatma → Mohammed: `clean_html()`, reused to clean draft content.
 
 ---
 
-## 10. Changes from Assignment 1 (for the summary and ADRs)
+## 10. Avoiding conflicts
 
-| Change | Reason | Record |
-|---|---|---|
-| PostgreSQL → SQLite | Allowed by the brief; a fresh clone runs with no database server | Update ADR-02 |
-| Cookie session → JWT bearer token | Taught in lecture 16; works for REST and the WebSocket (`?token=`) | New ADR |
-| Rich text stored as HTML cleaned by nh3 | Brief requires an allow-list sanitizer; one function for posts and drafts | New ADR |
-| Diagrams kept as Mermaid in the repo (Canva figures stay for Assignment 1) | Easier to keep matching the code | Note in summary |
-
----
-
-## 11. Open questions for the team
-
-1. **Appeals (FR-07):** not in anyone's list yet. Proposal: Salama, with moderation.
-2. **Admin approval of official communities (FR-02):** proposal: Fatima, with communities.
-3. **Audit records (NFR-09):** proposal: Salama, with moderation decisions.
-4. **`clean_html()` owner:** needed by posts and drafts. Proposal: Fatma writes it, Mohammed reuses it.
-5. **Must-have list:** the brief grades "Must-have" requirements, but Assignment 1 had no MoSCoW labels. Fatma to propose the list in `requirements-status.md`.
-6. **Editor:** confirm TipTap, or suggest another.
-7. **Email verification mock:** proposal: the backend prints the verification link in its console (no real email), as allowed in Assignment 1.
+- **Work only in your own folders** (Section 3). Each person's backend folder, frontend folder and test file belong to them alone.
+- **Shared files need a quick message first:** `app/main.py`, `core/`, `frontend/src/App.jsx`, `api.js`, `vite.config.js`. Adding one line (for example registering your router or your page route) is fine; tell the owner in the pull request.
+- **Use a helper, don't copy it.** If you need another member's function (Section 9), import it. If it does not exist yet, ask them instead of writing your own version.
+- **Do not change another member's table or endpoint.** Ask the owner; they make the change in their own pull request.
+- **Start every branch from the latest `main`** (`git switch main`, `git pull`, then `git switch -c feature/...`), and keep pull requests small so they merge quickly.
+- **If a merge conflict happens,** the two members involved resolve it together and rerun the tests before merging.
