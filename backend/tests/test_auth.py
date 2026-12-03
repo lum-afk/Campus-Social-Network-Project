@@ -134,3 +134,8 @@ def test_fr01_require_role_refuses_wrong_role(make_user):
 
     admin = make_user(role=GlobalRole.ADMIN)
     require_role(admin, GlobalRole.ADMIN)
+
+
+def test_fr01_email_with_two_at_signs_is_rejected(client):
+    response = register(client, email="omar@gmail.com@university.example")
+    assert response.status_code == 422

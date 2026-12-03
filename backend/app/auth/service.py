@@ -23,11 +23,11 @@ def allowed_domains() -> set[str]:
 
 
 def is_university_email(email: str) -> bool:
-    """Return True if the email has a name before the @ and an approved domain after it."""
-    name, at_sign, domain = email.rpartition("@")
-    if not name or not at_sign or " " in email:
+    """Return True if the email has exactly one @, a name before it and an approved domain after it."""
+    if email.count("@") != 1 or " " in email:
         return False
-    return domain in allowed_domains()
+    name, domain = email.split("@")
+    return bool(name) and domain in allowed_domains()
 
 
 def get_user_by_email(session: Session, email: str) -> User | None:
