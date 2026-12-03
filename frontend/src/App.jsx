@@ -5,6 +5,8 @@ import LoginPage from "./auth/LoginPage.jsx";
 import RegisterPage from "./auth/RegisterPage.jsx";
 import VerifyPage from "./auth/VerifyPage.jsx";
 import CommunitiesPage from "./communities/CommunitiesPage.jsx";
+import CommunityPage from "./communities/CommunityPage.jsx";
+import OfficialRequestsPage from "./communities/OfficialRequestsPage.jsx";
 
 /** The app's pages. Each feature adds its pages here, one Route line each. */
 export default function App() {
@@ -16,6 +18,8 @@ export default function App() {
         <Route path="/verify" element={<VerifyPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/communities" element={<CommunitiesPage />} />
+        <Route path="/communities/:communityId" element={<CommunityPage />} />
+        <Route path="/official-requests" element={<OfficialRequestsPage />} />
       </Routes>
     </BrowserRouter>
   );
