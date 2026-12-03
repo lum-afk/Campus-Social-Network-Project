@@ -1,25 +1,35 @@
 # Sila — AI1220 team project
-University assignment: campus social network. The report in docs/report/
-describes the planned Assignment 2 system (React, FastAPI, PostgreSQL,
-WebSockets, LLM). It is context, not the scope of this proof of concept.
 
-## Current work: Assignment 1 proof of concept (poc/)
-- Source of truth: docs/contracts/poc-posts.md. Match the approved field names,
-  status codes, and error messages exactly.
-- If that contract is missing or marked incomplete, stop before implementation
-  and ask for the finalized contract. Do not invent requirements.
-- Keep code small and readable; I must explain every line in an oral exam.
-- No features beyond the contract: no authentication, database, React,
-  WebSockets, or AI in this proof of concept.
-- Explain decisions and verification results in plain language.
+University assignment: a private campus social network. We are building
+Assignment 2: FastAPI backend, React frontend, SQLite, WebSockets and an LLM feature.
+The Assignment 1 report and PoC (docs/report/, poc/) are context; leave poc/ unchanged.
 
-## Commands (macOS, from poc/)
-Python 3.13 is available. The virtual environment is already created.
-- Activate: source .venv/bin/activate
-- Install: python -m pip install -r requirements.txt
-- Run: python -m uvicorn app.main:app --reload
-- Open: http://127.0.0.1:8000
-- Test: python -m pytest
+## Source of truth
+- docs/blueprint.md: tech choices, folder owners, the request pattern, conventions,
+  testing and Git rules. Follow it; ask before going against it.
+- Assignment 2 brief and rubric: every piece must meet them in full.
+
+## Principle (every change must pass both checks)
+1. Easy to explain: simple, not complex. Use what the course taught; give a one-sentence
+   reason for anything new. The owner must be able to explain every line in an oral exam.
+2. Meets the full expectations of the Assignment 2 requirements.
+
+## Ownership
+Each member is graded only on their own commits. Work only in the files owned by the
+member you are helping (blueprint Section 3). Do not add another member's feature or
+library. Shared files (main.py, core/, App.jsx, api.js) take one-line additions only.
+
+## Commands
+Backend (from backend/):
+- Install: uv sync
+- Run: uv run uvicorn app.main:app --reload   (http://127.0.0.1:8000)
+- Test: uv run pytest
+- Lint/format: uv run ruff check . && uv run ruff format .
+
+Frontend (from frontend/):
+- Install: npm install
+- Run: npm run dev   (http://localhost:5173, proxies /api to the backend)
+- Lint/format: npm run lint && npm run format
 
 ## Git and workflow
 - Use one local feature branch; do not create a worktree.
@@ -28,4 +38,6 @@ Python 3.13 is available. The virtual environment is already created.
 - Push feature branches and create or update PRs when I explicitly request it.
 - Request teammate review before merging. Never merge or force-push without my
   explicit instruction; an AI review does not replace teammate review.
-- Never commit secrets, local Claude settings, or the virtual environment.
+- Never commit secrets, .env, sila.db, local Claude settings, the virtual environment
+  or node_modules.
+- Explain decisions and verification results in plain language.

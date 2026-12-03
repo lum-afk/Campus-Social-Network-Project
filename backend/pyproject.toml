@@ -1,0 +1,33 @@
+[project]
+name = "sila-backend"
+version = "0.1.0"
+description = "Sila campus social network: FastAPI backend"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.165.0",
+    "pydantic-settings>=2.16.3",
+    "sqlmodel>=0.0.50",
+    "uvicorn>=0.55.0",
+]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.17.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+# Ruff's default rules, plus "I" to keep imports sorted.
+extend-select = ["I"]
+# B008 flags `x = Depends(...)` in arguments, but that is FastAPI's standard pattern.
+ignore = ["B008"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
