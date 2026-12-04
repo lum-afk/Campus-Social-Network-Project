@@ -211,9 +211,11 @@ def create_appeal(session: Session, user: User, data: AppealCreate) -> Appeal:
 
 def list_appeals(session: Session, user: User) -> list[Appeal]:
     statement = select(Appeal)
-    if user.global_role == GlobalRole.ADMIN:
-        statement = statement.where(Appeal.status == AppealStatus.ESCALATED)
-    elif user.global_role != GlobalRole.MODERATOR:
+    if user.is_verified and user.global_role == GlobalRole.ADMIN:
+        statement = statement.where(
+            (Appeal.status == AppealStatus.ESCALATED) | (Appeal.appellant_id == user.id)
+        )
+    elif not user.is_verified or user.global_role != GlobalRole.MODERATOR:
         statement = statement.where(Appeal.appellant_id == user.id)
     return list(session.exec(statement.order_by(Appeal.created_at.desc())).all())
 

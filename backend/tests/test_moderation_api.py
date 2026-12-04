@@ -70,3 +70,49 @@ def test_expired_appeal(case, client, session, auth_headers):
         json={"decision_id": decision_id, "reason": "Review"},
     )
     assert response.status_code == 422
+
+
+def test_escalation_and_private_appeals(case, client, session, make_user, auth_headers):
+    root, post, decision_id, author, reporter, _, reviewer = case
+    admin = make_user(role=GlobalRole.ADMIN)
+    unverified = make_user(role=GlobalRole.MODERATOR, verified=False)
+    response = client.post(
+        root + "/appeals",
+        headers=auth_headers(author),
+        json={"decision_id": decision_id, "reason": "Review"},
+    )
+    assert response.status_code == 201
+    url = root + f"/appeals/{response.json()['id']}"
+    for user in (reporter, admin):
+        result = client.get(root + "/appeals", headers=auth_headers(user))
+        assert result.status_code == 200
+        assert result.json() == []
+
+    result = client.get(root + "/appeals", headers=auth_headers(unverified))
+    assert result.status_code == 401
+    assert (
+        client.patch(
+            url, headers=auth_headers(admin), json={"outcome": "overturned", "reason": "Review"}
+        ).status_code
+        == 403
+    )
+    assert (
+        client.patch(
+            url, headers=auth_headers(reviewer), json={"outcome": "escalated", "reason": "Review"}
+        ).status_code
+        == 200
+    )
+    assert (
+        client.patch(
+            url, headers=auth_headers(reviewer), json={"outcome": "overturned", "reason": "Review"}
+        ).status_code
+        == 403
+    )
+    assert (
+        client.patch(
+            url, headers=auth_headers(admin), json={"outcome": "upheld", "reason": "Review"}
+        ).status_code
+        == 200
+    )
+    session.refresh(post)
+    assert post.status == ContentStatus.HIDDEN
