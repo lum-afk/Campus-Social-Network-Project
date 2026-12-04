@@ -4,6 +4,8 @@ from fastapi import APIRouter, Depends, Response
 from sqlmodel import Session, func, select
 
 from app.auth.models import User
+from app.communities.schemas import CommunityRead
+from app.communities.service import is_approved_member, list_communities
 from app.core.database import get_session
 from app.core.deps import get_current_user
 from app.posts import service
@@ -105,6 +107,23 @@ def publish_post(
     """Validate, sanitize and publish a new post."""
     post = service.create_post(session, user, data)
     return post_response(session, user, post)
+
+
+@router.get(
+    "/available-communities",
+    response_model=list[CommunityRead],
+    summary="List communities where the student can publish",
+)
+def available_communities(
+    user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+):
+    """Return communities in which the user has approved membership."""
+    communities = list_communities(session)
+
+    return [
+        community for community in communities if is_approved_member(session, user.id, community.id)
+    ]
 
 
 @router.get(
