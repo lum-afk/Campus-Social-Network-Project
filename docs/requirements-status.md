@@ -452,14 +452,15 @@ Manual browser testing verified post creation, audience selection and access res
 
 **Related requirement:** FR-07
 
-**Status:** Pending owner verification
+**Status:** Implemented and tested locally; audit field assertions pending
 
-- TODO: Document report resolution.
-- TODO: Document moderation decision records.
-- TODO: Document moderation permission checks.
-- TODO: Document seven-day appeal deadline tests.
-- TODO: Document administrator escalation.
-- TODO: Add implementation and testing evidence.
+| Acceptance criterion | Evidence | Result |
+|---|---|---|
+| Resolve a report and hide content | `test_appeal_lifecycle` fixture and hidden-status assertion | Passed |
+| Record moderation decisions | `ModerationDecision` model and `decide_report` service | Implemented; dedicated field assertions pending |
+| Enforce independent review and author-only appeals | `test_appeal_lifecycle`, `test_escalation_and_private_appeals` | Passed |
+| Reject expired appeals | `test_expired_appeal` (eight-day-old decision) | Passed |
+| Escalate to administrator and uphold hiding | `test_escalation_and_private_appeals` | Passed |
 
 ## 5. Non-Functional Requirements
 
@@ -477,7 +478,7 @@ The owners below are proposed verification responsibilities and may be adjusted 
 | NFR-06 | Restricted community privacy and authorized AI input | Fatma / Salama | Partially verified; post privacy tests passed, AI evidence pending |
 | NFR-07 | At least 4 of 5 first-time users create a post and select its audience without assistance | Fatma | Formal usability study not yet recorded |
 | NFR-08 | Keyboard navigation and WCAG 2.2 AA text contrast | All | Full accessibility evaluation not yet recorded |
-| NFR-09 | Moderation decisions recorded with actor, action, target and timestamp | Salama | Pending owner verification |
+| NFR-09 | Moderation decisions recorded with actor, action, target and timestamp | Salama | Implemented: moderator ID, action, report-linked target and creation timestamp; dedicated field assertions pending |
 | NFR-10 | 95% of saved draft updates delivered within 2 seconds with 10 active collaborators | Mohammed | Pending load-test evidence |
 
 ### NFR-06 — Post Privacy Evidence
