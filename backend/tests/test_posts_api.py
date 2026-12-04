@@ -2,7 +2,11 @@
 
 from app.communities.models import Visibility
 from app.communities.schemas import CommunityCreate
-from app.communities.service import create_community
+from app.communities.service import (
+    approve_membership,
+    create_community,
+    join_community,
+)
 from app.posts.models import Audience
 from app.posts.schemas import PostCreate
 from app.posts.service import create_post
@@ -344,3 +348,94 @@ def test_fr06_api_private_interactions_are_blocked(client, session, make_user, a
         ).status_code
         == 404
     )
+
+
+def test_available_communities_requires_authentication(client):
+    """Only authenticated students can retrieve available communities."""
+    response = client.get(f"{POSTS_URL}/available-communities")
+
+    assert response.status_code == 401
+
+
+def test_available_communities_only_includes_approved_memberships(
+    client, session, make_user, auth_headers
+):
+    """Only communities with approved membership are returned."""
+    student = make_user()
+    organizer = make_user()
+
+    owned = create_community(
+        session,
+        student,
+        CommunityCreate(name="Student Club"),
+    )
+
+    open_community = create_community(
+        session,
+        organizer,
+        CommunityCreate(
+            name="Open Club",
+            visibility=Visibility.OPEN,
+        ),
+    )
+
+    restricted = create_community(
+        session,
+        organizer,
+        CommunityCreate(
+            name="Restricted Club",
+            visibility=Visibility.RESTRICTED,
+        ),
+    )
+
+    create_community(
+        session,
+        organizer,
+        CommunityCreate(name="Unjoined Club"),
+    )
+
+    join_community(session, student, open_community)
+    join_community(session, student, restricted)
+
+    response = client.get(
+        f"{POSTS_URL}/available-communities",
+        headers=auth_headers(student),
+    )
+
+    assert response.status_code == 200
+
+    ids = {community["id"] for community in response.json()}
+
+    assert ids == {owned.id, open_community.id}
+
+
+def test_available_communities_includes_newly_approved_member(
+    client, session, make_user, auth_headers
+):
+    """A restricted community becomes available after approval."""
+    organizer = make_user()
+    student = make_user()
+
+    community = create_community(
+        session,
+        organizer,
+        CommunityCreate(
+            name="Restricted Club",
+            visibility=Visibility.RESTRICTED,
+        ),
+    )
+
+    membership = join_community(session, student, community)
+
+    approve_membership(session, membership)
+
+    response = client.get(
+        f"{POSTS_URL}/available-communities",
+        headers=auth_headers(student),
+    )
+
+    assert response.status_code == 200
+
+    ids = {item["id"] for item in response.json()}
+
+    assert community.id in ids

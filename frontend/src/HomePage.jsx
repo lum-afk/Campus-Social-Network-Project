@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 
 import { apiFetch } from "./api.js";
+import { Link } from "react-router";
+import "./posts/posts.css";
 
 /** Start page: shows whether the backend and database are reachable. */
 export default function HomePage() {
@@ -18,6 +20,12 @@ export default function HomePage() {
       <h1>Sila</h1>
       <p>Private social network for our university.</p>
       <p>Backend: {backendStatus}</p>
+      <nav className="feed-nav">
+        <Link to="/feed">Campus Feed</Link>
+        <Link to="/communities">Communities</Link>
+        <Link to="/login">Log in</Link>
+        <Link to="/register">Register</Link>
+      </nav>
     </main>
   );
 }
