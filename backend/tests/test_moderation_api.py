@@ -116,3 +116,21 @@ def test_escalation_and_private_appeals(case, client, session, make_user, auth_h
     )
     session.refresh(post)
     assert post.status == ContentStatus.HIDDEN
+
+
+def test_moderation_decision_audit_record(case, session):
+    from app.moderation.models import ModerationAction, Report
+
+    _, post, decision_id, _, reporter, moderator, _ = case
+    decision = session.get(ModerationDecision, decision_id)
+
+    assert decision is not None
+    assert decision.moderator_id == moderator.id
+    assert decision.action == ModerationAction.HIDE
+    assert decision.reason == "Policy"
+    assert decision.created_at is not None
+
+    report = session.get(Report, decision.report_id)
+    assert report is not None
+    assert report.post_id == post.id
+    assert report.reporter_id == reporter.id
