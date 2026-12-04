@@ -7,12 +7,19 @@ from pydantic import ValidationError
 from app.communities.models import Visibility
 from app.communities.schemas import CommunityCreate
 from app.communities.service import create_community, join_community
-from app.posts.models import Audience, ContentStatus, Post
-from app.posts.schemas import PostCreate
+from app.posts.models import Audience, ContentStatus, Like, Post
+from app.posts.schemas import CommentCreate, PostCreate, PostUpdate
 from app.posts.service import (
     can_view_post,
+    create_comment,
     create_post,
+    delete_post,
     get_visible_post,
+    like_post,
+    list_comments,
+    list_posts,
+    unlike_post,
+    update_post,
     validate_post_body,
     visible_text,
 )
@@ -410,5 +417,318 @@ def test_fr05_nonexistent_community_is_rejected(session, make_user):
                 community_id=99999,
             ),
         )
+
+    assert error.value.status_code == 404
+
+
+def test_fr03_feed_shows_published_posts(session, make_user):
+    """Published posts appear in the feed, newest first."""
+    user = make_user()
+
+    first = create_post(session, user, PostCreate(body="<p>First post</p>"))
+    second = create_post(session, user, PostCreate(body="<p>Second post</p>"))
+
+    posts = list_posts(session, user)
+
+    assert [post.id for post in posts] == [second.id, first.id]
+
+
+def test_fr05_feed_excludes_private_posts(session, make_user):
+    """Private posts do not appear in an outsider's feed."""
+    author = make_user()
+    outsider = make_user()
+
+    community = create_community(
+        session,
+        author,
+        CommunityCreate(
+            name="Private Club",
+            visibility=Visibility.RESTRICTED,
+        ),
+    )
+
+    create_post(
+        session,
+        author,
+        PostCreate(
+            body="<p>Private announcement</p>",
+            audience=Audience.COMMUNITY,
+            community_id=community.id,
+        ),
+    )
+
+    assert list_posts(session, outsider) == []
+
+
+def test_fr03_author_can_edit_post(session, make_user):
+    """The author can update their own post."""
+    user = make_user()
+
+    post = create_post(session, user, PostCreate(body="<p>Original</p>"))
+
+    updated = update_post(
+        session,
+        user,
+        post.id,
+        PostUpdate(body="<p>Updated</p>"),
+    )
+
+    assert updated.body == "<p>Updated</p>"
+
+
+def test_fr03_non_author_cannot_edit_post(session, make_user):
+    """Other students cannot edit someone else's post."""
+    author = make_user()
+    outsider = make_user()
+
+    post = create_post(session, author, PostCreate(body="<p>Hello</p>"))
+
+    with pytest.raises(HTTPException) as error:
+        update_post(
+            session,
+            outsider,
+            post.id,
+            PostUpdate(body="<p>Changed</p>"),
+        )
+
+    assert error.value.status_code == 403
+    assert post.body == "<p>Hello</p>"
+
+
+def test_fr03_edited_post_is_sanitized(session, make_user):
+    """Edited HTML must also be sanitized."""
+    user = make_user()
+
+    post = create_post(session, user, PostCreate(body="<p>Hello</p>"))
+
+    updated = update_post(
+        session,
+        user,
+        post.id,
+        PostUpdate(body="<p>Updated</p><script>alert(1)</script>"),
+    )
+
+    assert updated.body == "<p>Updated</p>"
+
+
+def test_fr03_invalid_edit_is_rejected(session, make_user):
+    """An empty edit must not replace the existing post."""
+    user = make_user()
+
+    post = create_post(session, user, PostCreate(body="<p>Original</p>"))
+
+    with pytest.raises(HTTPException) as error:
+        update_post(
+            session,
+            user,
+            post.id,
+            PostUpdate(body="<p> </p>"),
+        )
+
+    assert error.value.status_code == 422
+    assert post.body == "<p>Original</p>"
+
+
+def test_fr03_author_can_delete_post(session, make_user):
+    """Deleting a post changes its status and hides it."""
+    user = make_user()
+
+    post = create_post(session, user, PostCreate(body="<p>Hello</p>"))
+
+    delete_post(session, user, post.id)
+
+    saved_post = session.get(Post, post.id)
+
+    assert saved_post.status == ContentStatus.DELETED
+    assert list_posts(session, user) == []
+
+
+def test_fr03_non_author_cannot_delete_post(session, make_user):
+    """Only the author can delete their post."""
+    author = make_user()
+    outsider = make_user()
+
+    post = create_post(session, author, PostCreate(body="<p>Hello</p>"))
+
+    with pytest.raises(HTTPException) as error:
+        delete_post(session, outsider, post.id)
+
+    assert error.value.status_code == 403
+    assert post.status == ContentStatus.PUBLISHED
+
+
+def test_fr06_user_can_like_post(session, make_user):
+    """A student can like a visible post."""
+    user = make_user()
+
+    post = create_post(session, user, PostCreate(body="<p>Hello</p>"))
+
+    like_post(session, user, post.id)
+
+    assert session.get(Like, (user.id, post.id)) is not None
+
+
+def test_fr06_repeated_like_is_safe(session, make_user):
+    """Repeated likes do not create duplicate records."""
+    user = make_user()
+
+    post = create_post(session, user, PostCreate(body="<p>Hello</p>"))
+
+    like_post(session, user, post.id)
+    like_post(session, user, post.id)
+
+    assert session.get(Like, (user.id, post.id)) is not None
+
+
+def test_fr06_user_can_unlike_post(session, make_user):
+    """Unliking removes the user's like."""
+    user = make_user()
+
+    post = create_post(session, user, PostCreate(body="<p>Hello</p>"))
+
+    like_post(session, user, post.id)
+    unlike_post(session, user, post.id)
+
+    assert session.get(Like, (user.id, post.id)) is None
+
+
+def test_fr06_user_can_create_comment(session, make_user):
+    """A valid comment is saved under the correct post."""
+    user = make_user()
+
+    post = create_post(session, user, PostCreate(body="<p>Hello</p>"))
+
+    comment = create_comment(
+        session,
+        user,
+        post.id,
+        CommentCreate(body="Nice post!"),
+    )
+
+    assert comment.body == "Nice post!"
+    assert comment.author_id == user.id
+    assert comment.post_id == post.id
+
+
+def test_fr06_empty_comment_is_rejected(session, make_user):
+    """Whitespace-only comments are not allowed."""
+    user = make_user()
+
+    post = create_post(session, user, PostCreate(body="<p>Hello</p>"))
+
+    with pytest.raises(HTTPException) as error:
+        create_comment(
+            session,
+            user,
+            post.id,
+            CommentCreate(body="   "),
+        )
+
+    assert error.value.status_code == 422
+
+
+def test_fr06_maximum_comment_length_is_allowed(session, make_user):
+    """A comment containing 500 characters is accepted."""
+    user = make_user()
+
+    post = create_post(session, user, PostCreate(body="<p>Hello</p>"))
+
+    comment = create_comment(
+        session,
+        user,
+        post.id,
+        CommentCreate(body="a" * 500),
+    )
+
+    assert len(comment.body) == 500
+
+
+def test_fr06_long_comment_is_rejected(session, make_user):
+    """Comments containing 501 characters are rejected."""
+    user = make_user()
+
+    post = create_post(session, user, PostCreate(body="<p>Hello</p>"))
+
+    with pytest.raises(HTTPException) as error:
+        create_comment(
+            session,
+            user,
+            post.id,
+            CommentCreate(body="a" * 501),
+        )
+
+    assert error.value.status_code == 422
+
+
+def test_fr06_hidden_comments_are_excluded(session, make_user):
+    """Hidden comments do not appear in normal discussions."""
+    user = make_user()
+
+    post = create_post(session, user, PostCreate(body="<p>Hello</p>"))
+
+    visible = create_comment(
+        session,
+        user,
+        post.id,
+        CommentCreate(body="Visible comment"),
+    )
+
+    hidden = create_comment(
+        session,
+        user,
+        post.id,
+        CommentCreate(body="Hidden comment"),
+    )
+
+    hidden.status = ContentStatus.HIDDEN
+    session.add(hidden)
+    session.commit()
+
+    comments = list_comments(session, user, post.id)
+
+    assert [comment.id for comment in comments] == [visible.id]
+
+
+def test_fr06_outsider_cannot_interact_with_private_post(session, make_user):
+    """Outsiders cannot like, comment on or read private discussions."""
+    author = make_user()
+    outsider = make_user()
+
+    community = create_community(
+        session,
+        author,
+        CommunityCreate(
+            name="Private Club",
+            visibility=Visibility.RESTRICTED,
+        ),
+    )
+
+    post = create_post(
+        session,
+        author,
+        PostCreate(
+            body="<p>Private announcement</p>",
+            audience=Audience.COMMUNITY,
+            community_id=community.id,
+        ),
+    )
+
+    with pytest.raises(HTTPException) as error:
+        like_post(session, outsider, post.id)
+
+    assert error.value.status_code == 404
+
+    with pytest.raises(HTTPException) as error:
+        create_comment(
+            session,
+            outsider,
+            post.id,
+            CommentCreate(body="Hello"),
+        )
+
+    assert error.value.status_code == 404
+
+    with pytest.raises(HTTPException) as error:
+        list_comments(session, outsider, post.id)
 
     assert error.value.status_code == 404

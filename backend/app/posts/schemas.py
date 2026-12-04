@@ -24,7 +24,7 @@ class PostUpdate(PostCreate):
 class PostRead(BaseModel):
     """Post information returned to an authorized user."""
 
-    id: int
+    post_id: int
     author_id: int
     author_name: str
     community_id: int | None
@@ -47,7 +47,7 @@ class CommentCreate(BaseModel):
 class CommentRead(BaseModel):
     """Comment information returned to an authorized user."""
 
-    id: int
+    comment_id: int
     post_id: int
     author_id: int
     author_name: str

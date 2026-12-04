@@ -3,14 +3,15 @@
 from html.parser import HTMLParser
 
 from fastapi import HTTPException
-from sqlmodel import Session
+from sqlalchemy.dialects.sqlite import insert
+from sqlmodel import Session, select
 
 from app.auth.models import User
 from app.communities.models import Community, Visibility
 from app.communities.service import is_approved_member
 from app.core.sanitize import clean_html
-from app.posts.models import Audience, ContentStatus, Post
-from app.posts.schemas import PostCreate
+from app.posts.models import Audience, Comment, ContentStatus, Like, Post
+from app.posts.schemas import CommentCreate, PostCreate, PostUpdate
 
 
 class VisibleTextParser(HTMLParser):
@@ -142,3 +143,174 @@ def create_post(
         session.flush()
 
     return post
+
+
+def list_posts(session: Session, user: User) -> list[Post]:
+    """Return only posts the user is allowed to view."""
+    posts = session.exec(select(Post).order_by(Post.id.desc())).all()
+
+    return [post for post in posts if can_view_post(session, user, post)]
+
+
+def update_post(
+    session: Session,
+    user: User,
+    post_id: int,
+    data: PostUpdate,
+) -> Post:
+    """Allow an author to update their own visible post."""
+    post = get_visible_post(session, user, post_id)
+
+    if post.author_id != user.id:
+        raise HTTPException(
+            status_code=403,
+            detail="Only the author can edit this post.",
+        )
+
+    body = validate_post_body(data.body)
+
+    if data.audience == Audience.COMMUNITY and data.community_id is None:
+        raise HTTPException(
+            status_code=422,
+            detail="A community must be selected.",
+        )
+
+    if data.community_id != post.community_id:
+        raise HTTPException(
+            status_code=422,
+            detail="A post cannot be moved to another community.",
+        )
+
+    if data.community_id is not None:
+        community = session.get(Community, data.community_id)
+
+        if community is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Community not found.",
+            )
+
+        if not is_approved_member(session, user.id, community.id):
+            raise HTTPException(
+                status_code=403,
+                detail="Only approved members can edit community posts.",
+            )
+
+        if community.visibility == Visibility.RESTRICTED and data.audience != Audience.COMMUNITY:
+            raise HTTPException(
+                status_code=422,
+                detail="Restricted community posts must remain community-only.",
+            )
+
+    post.body = body
+    post.audience = data.audience
+
+    session.add(post)
+    session.commit()
+    session.refresh(post)
+
+    return post
+
+
+def delete_post(
+    session: Session,
+    user: User,
+    post_id: int,
+) -> None:
+    """Allow the author to mark their own post as deleted."""
+    post = get_visible_post(session, user, post_id)
+
+    if post.author_id != user.id:
+        raise HTTPException(
+            status_code=403,
+            detail="Only the author can delete this post.",
+        )
+
+    post.status = ContentStatus.DELETED
+
+    session.add(post)
+    session.commit()
+
+
+def like_post(
+    session: Session,
+    user: User,
+    post_id: int,
+) -> None:
+    """Like a visible post without creating duplicate likes."""
+    post = get_visible_post(session, user, post_id)
+
+    statement = insert(Like).values(
+        user_id=user.id,
+        post_id=post.id,
+    )
+
+    statement = statement.on_conflict_do_nothing(index_elements=["user_id", "post_id"])
+
+    session.exec(statement)
+    session.commit()
+
+
+def unlike_post(
+    session: Session,
+    user: User,
+    post_id: int,
+) -> None:
+    """Remove the user's like from a visible post."""
+    post = get_visible_post(session, user, post_id)
+
+    existing = session.get(Like, (user.id, post.id))
+
+    if existing is not None:
+        session.delete(existing)
+        session.commit()
+
+
+def create_comment(
+    session: Session,
+    user: User,
+    post_id: int,
+    data: CommentCreate,
+) -> Comment:
+    """Create a plain-text comment on a visible post."""
+    post = get_visible_post(session, user, post_id)
+
+    body = data.body.strip()
+
+    if not 1 <= len(body) <= 500:
+        raise HTTPException(
+            status_code=422,
+            detail="Comment must contain between 1 and 500 characters.",
+        )
+
+    comment = Comment(
+        post_id=post.id,
+        author_id=user.id,
+        body=body,
+    )
+
+    session.add(comment)
+    session.commit()
+    session.refresh(comment)
+
+    return comment
+
+
+def list_comments(
+    session: Session,
+    user: User,
+    post_id: int,
+) -> list[Comment]:
+    """Return published comments from a visible post."""
+    post = get_visible_post(session, user, post_id)
+
+    query = (
+        select(Comment)
+        .where(
+            Comment.post_id == post.id,
+            Comment.status == ContentStatus.PUBLISHED,
+        )
+        .order_by(Comment.id)
+    )
+
+    return list(session.exec(query).all())
