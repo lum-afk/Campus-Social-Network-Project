@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { apiFetch } from "../api.js";
+import DiscussionSummary from "../ai/DiscussionSummary.jsx";
 import ReportButton from "../moderation/ReportButton.jsx";
 import RichTextEditor from "./RichTextEditor.jsx";
 import "./posts.css";
@@ -283,6 +284,13 @@ export default function PostCard({ post, currentUser, onUpdated, onDeleted }) {
           {post.comment_count} {post.comment_count === 1 ? "comment" : "comments"}
         </button>
       </div>
+
+      {currentUser?.is_verified && !editing && (
+        <DiscussionSummary
+          key={JSON.stringify([currentUser.id, post.post_id, post.body, post.comment_count])}
+          postId={post.post_id}
+        />
+      )}
 
       {commentsOpen && !editing && (
         <section className="post-comments" aria-label="Comments">

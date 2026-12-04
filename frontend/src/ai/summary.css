@@ -1,0 +1,24 @@
+.discussion-summary {
+  margin: 1rem 0;
+}
+
+.ai-summary-result {
+  margin-top: 0.75rem;
+  padding: 1rem;
+  border: 1px solid #a5b4fc;
+  border-radius: 10px;
+  background: #eef2ff;
+  color: #1e293b;
+}
+
+.ai-summary-result p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+
+.ai-summary-result small {
+  display: block;
+  margin-bottom: 0.75rem;
+  color: #475569;
+}

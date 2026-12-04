@@ -31,7 +31,7 @@ Each team member is responsible for completing and maintaining the evidence for 
 | FR-05 | Audience Control and Privacy | Fatma | Implemented and tested |
 | FR-06 | Likes and Comments | Fatma | Implemented and tested |
 | FR-07 | Reporting, Moderation, and Appeals | Salama | Implemented and tested locally |
-| FR-08 | AI Discussion Summarization | Salama | Pending owner verification |
+| FR-08 | AI Discussion Summarization | Salama | Implemented and tested locally |
 
 ## 3. Functional Requirements Evidence
 
@@ -383,22 +383,56 @@ All interaction endpoints check post visibility. Hidden comments are excluded fr
 
 **Owner:** Salama
 
-**Status:** Pending owner verification
+**Status:** Implemented and tested locally
 
 **Implementation:**
-- TODO: Describe implementation.
+
+- Authenticated students can request on-demand summaries of visible discussions.
+- Summaries include the original post and eligible comments.
+- Generated summaries are explicitly labeled as AI-generated.
+- Students can regenerate or dismiss summaries without modifying the original discussion.
+- Provider failures do not prevent normal discussion access.
 
 **Implementation evidence:**
-- TODO: Add code paths, functions and API endpoints.
+
+- `POST /api/v1/posts/{post_id}/summary`
+- `backend/app/ai/`
+- `backend/app/core/config.py`
+- `frontend/src/ai/DiscussionSummary.jsx`
+- `frontend/src/ai/summary.css`
+- `frontend/src/posts/PostCard.jsx`
+- `docs/openapi.json`
+- `docs/ai-setup.md`
 
 **Testing evidence:**
-- TODO: Add automated tests and manual testing results.
+
+- `test_summary_requires_authentication`
+- `test_summary_success`
+- `test_summary_rejects_private_discussion`
+- `test_summary_rejects_unpublished_posts`
+- `test_summary_excludes_hidden_and_deleted_comments`
+- `test_provider_valid_summary`
+- `test_provider_rejects_invalid_response`
+- `test_provider_failure_handling`
+- `test_provider_disabled`
+- Live LM Studio summarization verified in the browser.
+- Regeneration successfully included information from a newly added comment.
+- Dismissal, provider unavailability and recovery verified manually.
+- Full backend regression suite: 158 tests passed.
+- Frontend lint, formatting and production build passed.
 
 **Related pull requests:**
-- TODO
+
+- AI implementation branch: `feature/ai-summarization`; pull request pending.
 
 **Known limitations:**
-- TODO
+
+- AI summaries may contain inaccuracies.
+- Inference requires a configured and reachable provider.
+- Production performance and summary accuracy at scale have not been evaluated.
+- Formal accessibility verification remains pending.
+- Frontend build reports a non-blocking bundle-size warning.
+
 
 ## 4. User Stories and Acceptance Criteria
 
@@ -438,13 +472,15 @@ Manual browser testing verified post creation, audience selection and access res
 
 **Related requirement:** FR-08
 
-**Status:** Pending owner verification
+**Status:** Implemented and tested locally
 
-- TODO: Document on-demand summary generation.
-- TODO: Document AI labeling and original discussion availability.
-- TODO: Document unauthorized request rejection.
-- TODO: Document provider failure handling.
-- TODO: Add implementation and testing evidence.
+- Students can request summaries on demand.
+- Summaries are labeled as AI-generated and include an accuracy warning.
+- The original discussion remains accessible.
+- Unauthenticated requests and inaccessible discussions are rejected.
+- Provider failures display an error without blocking normal discussion access.
+- Automated API and provider tests passed.
+- Browser testing verified generation, regeneration, dismissal, failure and recovery.
 
 ### US-04 — Moderator Reviewing a Report
 
@@ -475,7 +511,7 @@ The owners below are proposed verification responsibilities and may be adjusted 
 | NFR-03 | 99% monthly availability excluding scheduled maintenance | Mohammed | Not measured in local development |
 | NFR-04 | Daily backups and restoration within 4 hours | Mohammed | Pending verification |
 | NFR-05 | Secure password hashing, protected functions and production HTTPS | Fatima / All | Pending full verification; post ownership and access tests passed |
-| NFR-06 | Restricted community privacy and authorized AI input | Fatma / Salama | Partially verified; post privacy tests passed, AI evidence pending |
+| NFR-06 | Restricted community privacy and authorized AI input | Fatma / Salama | Post privacy and authorized AI input verified by local automated tests |
 | NFR-07 | At least 4 of 5 first-time users create a post and select its audience without assistance | Fatma | Formal usability study not yet recorded |
 | NFR-08 | Keyboard navigation and WCAG 2.2 AA text contrast | All | Full accessibility evaluation not yet recorded |
 | NFR-09 | Moderation decisions recorded with actor, action, target and timestamp | Salama | Implemented: moderator ID, action, report-linked target and creation timestamp; verified by `test_moderation_decision_audit_record` |
@@ -493,7 +529,16 @@ The following tests support the post-privacy portion of this requirement:
 - `test_fr05_feed_excludes_private_posts`
 - `test_fr06_api_private_interactions_are_blocked`
 
-AI input privacy must be verified separately by Salama.
+AI input privacy is additionally supported by:
+
+- `test_summary_requires_authentication`
+- `test_summary_rejects_private_discussion`
+- `test_summary_rejects_unpublished_posts`
+- `test_summary_excludes_hidden_and_deleted_comments`
+
+These tests verify authentication, discussion visibility and exclusion
+of hidden or deleted comments from AI input. Production provider
+data-handling policies have not been independently verified.
 
 ## 6. Additional Scenarios
 

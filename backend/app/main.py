@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 
 from app import health
+from app.ai.router import router as ai_router
 from app.auth.router import router as auth_router
 from app.communities.router import router as communities_router
 from app.core.database import create_tables
@@ -38,3 +39,5 @@ app.include_router(auth_router, prefix="/api/v1")
 app.include_router(communities_router, prefix="/api/v1")
 app.include_router(posts_router, prefix="/api/v1")
 app.include_router(moderation_router, prefix="/api/v1")
+
+app.include_router(ai_router, prefix="/api/v1")
