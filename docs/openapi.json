@@ -1577,6 +1577,63 @@
           }
         }
       }
+    },
+    "/api/v1/posts/{post_id}/summary": {
+      "post": {
+        "tags": [
+          "AI Summarization"
+        ],
+        "summary": "Summarize a visible discussion",
+        "description": "Generate a summary without modifying the original discussion.",
+        "operationId": "summarize_discussion_api_v1_posts__post_id__summary_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "post_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Post Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SummaryRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "404": {
+            "description": "Post not found or not visible"
+          },
+          "422": {
+            "description": "Invalid input or discussion too long"
+          },
+          "502": {
+            "description": "Invalid or failed provider response"
+          },
+          "503": {
+            "description": "AI unavailable"
+          },
+          "504": {
+            "description": "AI provider timed out"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2591,6 +2648,32 @@
         ],
         "title": "RequestStatus",
         "description": "The state of an official status request."
+      },
+      "SummaryRead": {
+        "properties": {
+          "post_id": {
+            "type": "integer",
+            "title": "Post Id"
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Summary"
+          },
+          "ai_generated": {
+            "type": "boolean",
+            "const": true,
+            "title": "Ai Generated",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "post_id",
+          "summary"
+        ],
+        "title": "SummaryRead"
       },
       "TokenResponse": {
         "properties": {
