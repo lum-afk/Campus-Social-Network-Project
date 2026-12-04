@@ -9,6 +9,10 @@ from app.core.deps import get_current_user
 from app.moderation import service
 from app.moderation.models import ReportStatus
 from app.moderation.schemas import (
+    AppealCreate,
+    AppealRead,
+    AppealResolutionRead,
+    AppealReviewCreate,
     DecisionCreate,
     DecisionRead,
     ReportCreate,
@@ -77,3 +81,34 @@ def decide_report(
 ):
     """Record a moderator decision and update content visibility."""
     return service.decide_report(session, user, report_id, data)
+
+
+@router.post("/appeals", status_code=201, response_model=AppealRead)
+def create_appeal(
+    data: AppealCreate,
+    session: Session = Depends(get_session),
+    user: User = Depends(get_current_user),
+):
+    return service.create_appeal(session, user, data)
+
+
+@router.get("/appeals", response_model=list[AppealRead])
+def list_appeals(session: Session = Depends(get_session), user: User = Depends(get_current_user)):
+    return service.list_appeals(session, user)
+
+
+@router.get("/decisions/mine", response_model=list[DecisionRead])
+def list_my_decisions(
+    session: Session = Depends(get_session), user: User = Depends(get_current_user)
+):
+    return service.list_my_decisions(session, user)
+
+
+@router.patch("/appeals/{appeal_id}", response_model=AppealResolutionRead)
+def review_appeal(
+    appeal_id: int,
+    data: AppealReviewCreate,
+    session: Session = Depends(get_session),
+    user: User = Depends(get_current_user),
+):
+    return service.review_appeal(session, user, appeal_id, data)

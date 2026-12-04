@@ -26,6 +26,8 @@ class AppealCreate(BaseModel):
 class AppealRead(BaseModel):
     """Appeal returned by the API."""
 
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     decision_id: int
     appellant_id: int
@@ -58,6 +60,8 @@ class AppealReviewCreate(BaseModel):
 
 class AppealResolutionRead(BaseModel):
     """Recorded appeal review returned by the API."""
+
+    model_config = ConfigDict(from_attributes=True)
 
     id: int
     appeal_id: int

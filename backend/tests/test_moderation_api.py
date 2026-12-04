@@ -1,0 +1,72 @@
+"""Integration tests for the report and appeal lifecycle."""
+
+from datetime import timedelta
+
+import pytest
+
+from app.auth.models import GlobalRole, utc_now
+from app.moderation.models import ModerationDecision
+from app.posts.models import ContentStatus, Post
+
+
+@pytest.fixture
+def case(client, session, make_user, auth_headers):
+    author = make_user()
+    reporter = make_user()
+    moderator = make_user(role=GlobalRole.MODERATOR)
+    reviewer = make_user(role=GlobalRole.MODERATOR)
+    post = Post(author_id=author.id, body="Example")
+    session.add(post)
+    session.commit()
+    session.refresh(post)
+    root = "/api/v1/moderation"
+    report = client.post(
+        root + "/reports",
+        headers=auth_headers(reporter),
+        json={"post_id": post.id, "reason": "Review"},
+    )
+    assert report.status_code == 201
+    decision = client.post(
+        root + f"/reports/{report.json()['id']}/decision",
+        headers=auth_headers(moderator),
+        json={"action": "hide", "reason": "Policy"},
+    )
+    assert decision.status_code == 200
+    return root, post, decision.json()["id"], author, reporter, moderator, reviewer
+
+
+def test_appeal_lifecycle(case, client, session, auth_headers):
+    root, post, decision_id, author, reporter, moderator, reviewer = case
+    session.refresh(post)
+    assert post.status == ContentStatus.HIDDEN
+    data = {"decision_id": decision_id, "reason": "Please reconsider"}
+    assert (
+        client.post(root + "/appeals", headers=auth_headers(reporter), json=data).status_code == 403
+    )
+    response = client.post(root + "/appeals", headers=auth_headers(author), json=data)
+    assert response.status_code == 201
+    assert (
+        client.post(root + "/appeals", headers=auth_headers(author), json=data).status_code == 409
+    )
+    url = root + f"/appeals/{response.json()['id']}"
+    review = {"outcome": "overturned", "reason": "Evidence reviewed"}
+    assert client.patch(url, headers=auth_headers(moderator), json=review).status_code == 403
+    assert client.patch(url, headers=auth_headers(reporter), json=review).status_code == 403
+    assert client.patch(url, headers=auth_headers(reviewer), json=review).status_code == 200
+    session.refresh(post)
+    assert post.status == ContentStatus.PUBLISHED
+    assert client.patch(url, headers=auth_headers(reviewer), json=review).status_code == 409
+
+
+def test_expired_appeal(case, client, session, auth_headers):
+    root, _, decision_id, author, *_ = case
+    decision = session.get(ModerationDecision, decision_id)
+    decision.created_at = utc_now() - timedelta(days=8)
+    session.add(decision)
+    session.commit()
+    response = client.post(
+        root + "/appeals",
+        headers=auth_headers(author),
+        json={"decision_id": decision_id, "reason": "Review"},
+    )
+    assert response.status_code == 422
