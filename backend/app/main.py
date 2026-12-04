@@ -11,6 +11,7 @@ from app.auth.router import router as auth_router
 from app.communities.router import router as communities_router
 from app.core.database import create_tables
 from app.core.errors import server_error_handler, validation_error_handler
+from app.posts.router import router as posts_router
 
 
 @asynccontextmanager
@@ -34,3 +35,4 @@ app.add_exception_handler(Exception, server_error_handler)
 app.include_router(health.router, prefix="/api/v1")
 app.include_router(auth_router, prefix="/api/v1")
 app.include_router(communities_router, prefix="/api/v1")
+app.include_router(posts_router, prefix="/api/v1")
