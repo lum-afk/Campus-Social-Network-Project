@@ -1,4 +1,3 @@
-
 # Sila — Frontend
 
 The Sila frontend provides the user interface for a private university social network. It allows verified university users to access communities, publish posts and interact with other students.
@@ -7,17 +6,17 @@ This frontend is part of AI1220 Assignment 2.
 
 ## 1. Technology Stack
 
-| Technology | Purpose |
-|---|---|
-| React | User interface and reusable components |
-| Vite | Development server and production build |
-| React Router | Navigation between application pages |
-| JavaScript | Application logic |
-| CSS | Component and page styling |
-| TipTap | Rich-text post editing |
-| Fetch API | Communication with the FastAPI backend |
-| ESLint | JavaScript code quality checks |
-| Prettier | Consistent code formatting |
+| Technology   | Purpose                                 |
+| ------------ | --------------------------------------- |
+| React        | User interface and reusable components  |
+| Vite         | Development server and production build |
+| React Router | Navigation between application pages    |
+| JavaScript   | Application logic                       |
+| CSS          | Component and page styling              |
+| TipTap       | Rich-text post editing                  |
+| Fetch API    | Communication with the FastAPI backend  |
+| ESLint       | JavaScript code quality checks          |
+| Prettier     | Consistent code formatting              |
 
 ## 2. Requirements
 
@@ -94,16 +93,16 @@ Additional feature directories and routes should be documented by their respecti
 
 Application routes are defined in `src/App.jsx` using React Router.
 
-| Route | Component | Purpose |
-|---|---|---|
-| `/` | HomePage | Application entry point and backend health status |
-| `/register` | RegisterPage | Student account registration |
-| `/verify` | VerifyPage | Account verification |
-| `/login` | LoginPage | Student login |
-| `/communities` | CommunitiesPage | Browse, create and join communities |
-| `/communities/:communityId` | CommunityPage | View and manage a specific community |
-| `/official-requests` | OfficialRequestsPage | Administrator review of official community requests |
-| `/feed` | FeedPage | Campus feed and post interactions |
+| Route                       | Component            | Purpose                                             |
+| --------------------------- | -------------------- | --------------------------------------------------- |
+| `/`                         | HomePage             | Application entry point and backend health status   |
+| `/register`                 | RegisterPage         | Student account registration                        |
+| `/verify`                   | VerifyPage           | Account verification                                |
+| `/login`                    | LoginPage            | Student login                                       |
+| `/communities`              | CommunitiesPage      | Browse, create and join communities                 |
+| `/communities/:communityId` | CommunityPage        | View and manage a specific community                |
+| `/official-requests`        | OfficialRequestsPage | Administrator review of official community requests |
+| `/feed`                     | FeedPage             | Campus feed and post interactions                   |
 
 Protected backend operations require an authenticated user with the appropriate permissions.
 
@@ -243,18 +242,18 @@ TODO: Document the summary interface, AI labeling and provider failure handling.
 
 All endpoints below use the `/api/v1` prefix.
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/auth/me` | Retrieve current user |
-| GET | `/posts` | Retrieve visible posts |
-| POST | `/posts` | Publish a post |
-| GET | `/posts/available-communities` | Retrieve approved communities |
-| PATCH | `/posts/{post_id}` | Edit a post |
-| DELETE | `/posts/{post_id}` | Delete a post |
-| PUT | `/posts/{post_id}/likes/me` | Like a post |
-| DELETE | `/posts/{post_id}/likes/me` | Unlike a post |
-| GET | `/posts/{post_id}/comments` | Retrieve comments |
-| POST | `/posts/{post_id}/comments` | Create a comment |
+| Method | Endpoint                       | Purpose                       |
+| ------ | ------------------------------ | ----------------------------- |
+| GET    | `/auth/me`                     | Retrieve current user         |
+| GET    | `/posts`                       | Retrieve visible posts        |
+| POST   | `/posts`                       | Publish a post                |
+| GET    | `/posts/available-communities` | Retrieve approved communities |
+| PATCH  | `/posts/{post_id}`             | Edit a post                   |
+| DELETE | `/posts/{post_id}`             | Delete a post                 |
+| PUT    | `/posts/{post_id}/likes/me`    | Like a post                   |
+| DELETE | `/posts/{post_id}/likes/me`    | Unlike a post                 |
+| GET    | `/posts/{post_id}/comments`    | Retrieve comments             |
+| POST   | `/posts/{post_id}/comments`    | Create a comment              |
 
 For the complete API specification, see:
 
@@ -338,20 +337,20 @@ The development server is recommended for the full-stack local demonstration.
 
 The following posts and interactions checks were performed using fictional student accounts:
 
-| Test | Recorded result |
-|---|---|
-| Register, verify and log in | Passed |
-| Publish a rich-text post | Passed |
-| Edit an existing post | Passed |
-| Delete an existing post | Passed |
-| Publish a university-wide post | Passed |
-| Publish a community-only post | Passed |
-| Publish a university-wide post from an open community | Passed |
-| Restrict private posts to authorized members | Passed |
-| Hide editing controls from non-authors | Passed |
-| Like and unlike a post | Passed |
-| Create and retrieve comments | Passed |
-| Preserve saved data after refreshing | Passed |
+| Test                                                  | Recorded result |
+| ----------------------------------------------------- | --------------- |
+| Register, verify and log in                           | Passed          |
+| Publish a rich-text post                              | Passed          |
+| Edit an existing post                                 | Passed          |
+| Delete an existing post                               | Passed          |
+| Publish a university-wide post                        | Passed          |
+| Publish a community-only post                         | Passed          |
+| Publish a university-wide post from an open community | Passed          |
+| Restrict private posts to authorized members          | Passed          |
+| Hide editing controls from non-authors                | Passed          |
+| Like and unlike a post                                | Passed          |
+| Create and retrieve comments                          | Passed          |
+| Preserve saved data after refreshing                  | Passed          |
 
 Backend testing also supports the validation and authorization rules.
 
