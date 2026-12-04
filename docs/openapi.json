@@ -749,10 +749,1036 @@
           }
         }
       }
+    },
+    "/api/v1/posts": {
+      "get": {
+        "tags": [
+          "Posts and Interactions"
+        ],
+        "summary": "List visible posts",
+        "description": "Return the posts visible to the authenticated user.",
+        "operationId": "read_posts_api_v1_posts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PostRead"
+                  },
+                  "type": "array",
+                  "title": "Response Read Posts Api V1 Posts Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Permission denied"
+          },
+          "404": {
+            "description": "Resource not found or not visible"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Posts and Interactions"
+        ],
+        "summary": "Create a post",
+        "description": "Validate, sanitize and publish a new post.",
+        "operationId": "publish_post_api_v1_posts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Permission denied"
+          },
+          "404": {
+            "description": "Resource not found or not visible"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/posts/available-communities": {
+      "get": {
+        "tags": [
+          "Posts and Interactions"
+        ],
+        "summary": "List communities where the student can publish",
+        "description": "Return communities in which the user has approved membership.",
+        "operationId": "available_communities_api_v1_posts_available_communities_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CommunityRead"
+                  },
+                  "type": "array",
+                  "title": "Response Available Communities Api V1 Posts Available Communities Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Permission denied"
+          },
+          "404": {
+            "description": "Resource not found or not visible"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/posts/{post_id}": {
+      "get": {
+        "tags": [
+          "Posts and Interactions"
+        ],
+        "summary": "Read a post",
+        "description": "Return a single post if the user may view it.",
+        "operationId": "read_post_api_v1_posts__post_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "post_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Post Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Permission denied"
+          },
+          "404": {
+            "description": "Resource not found or not visible"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Posts and Interactions"
+        ],
+        "summary": "Edit a post",
+        "description": "Allow an author to update their own post.",
+        "operationId": "edit_post_api_v1_posts__post_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "post_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Post Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Permission denied"
+          },
+          "404": {
+            "description": "Resource not found or not visible"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Posts and Interactions"
+        ],
+        "summary": "Delete a post",
+        "description": "Mark the author's post as deleted.",
+        "operationId": "remove_post_api_v1_posts__post_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "post_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Post Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Permission denied"
+          },
+          "404": {
+            "description": "Resource not found or not visible"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/api/v1/posts/{post_id}/likes/me": {
+      "put": {
+        "tags": [
+          "Posts and Interactions"
+        ],
+        "summary": "Like a post",
+        "description": "Record one active like from the authenticated user.",
+        "operationId": "add_like_api_v1_posts__post_id__likes_me_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "post_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Post Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LikeRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Permission denied"
+          },
+          "404": {
+            "description": "Resource not found or not visible"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Posts and Interactions"
+        ],
+        "summary": "Unlike a post",
+        "description": "Remove the authenticated user's like.",
+        "operationId": "remove_like_api_v1_posts__post_id__likes_me_delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "post_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Post Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LikeRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Permission denied"
+          },
+          "404": {
+            "description": "Resource not found or not visible"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/api/v1/posts/{post_id}/comments": {
+      "post": {
+        "tags": [
+          "Posts and Interactions"
+        ],
+        "summary": "Create a comment",
+        "description": "Create a plain-text comment on a visible post.",
+        "operationId": "add_comment_api_v1_posts__post_id__comments_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "post_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Post Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommentCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Permission denied"
+          },
+          "404": {
+            "description": "Resource not found or not visible"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Posts and Interactions"
+        ],
+        "summary": "List visible comments",
+        "description": "Return published comments belonging to a visible post.",
+        "operationId": "read_comments_api_v1_posts__post_id__comments_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "post_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Post Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CommentRead"
+                  },
+                  "title": "Response Read Comments Api V1 Posts  Post Id  Comments Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Permission denied"
+          },
+          "404": {
+            "description": "Resource not found or not visible"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/api/v1/moderation/reports": {
+      "post": {
+        "tags": [
+          "moderation"
+        ],
+        "summary": "Report inappropriate content",
+        "description": "Submit a report about a visible post or comment.",
+        "operationId": "create_report_api_v1_moderation_reports_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Verified account required"
+          },
+          "404": {
+            "description": "Content not found"
+          },
+          "422": {
+            "description": "Invalid report data"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "moderation"
+        ],
+        "summary": "List moderation reports",
+        "description": "List reports, optionally filtered by status.",
+        "operationId": "list_reports_api_v1_moderation_reports_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ReportStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReportRead"
+                  },
+                  "title": "Response List Reports Api V1 Moderation Reports Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Moderator access required"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/moderation/reports/{report_id}/decision": {
+      "post": {
+        "tags": [
+          "moderation"
+        ],
+        "summary": "Resolve or dismiss a report",
+        "description": "Record a moderator decision and update content visibility.",
+        "operationId": "decide_report_api_v1_moderation_reports__report_id__decision_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Report Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Moderator access required"
+          },
+          "404": {
+            "description": "Report or content not found"
+          },
+          "409": {
+            "description": "Report or content state conflict"
+          },
+          "422": {
+            "description": "Invalid decision data"
+          }
+        }
+      }
+    },
+    "/api/v1/moderation/appeals": {
+      "get": {
+        "tags": [
+          "moderation"
+        ],
+        "summary": "List Appeals",
+        "operationId": "list_appeals_api_v1_moderation_appeals_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AppealRead"
+                  },
+                  "type": "array",
+                  "title": "Response List Appeals Api V1 Moderation Appeals Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "moderation"
+        ],
+        "summary": "Create Appeal",
+        "operationId": "create_appeal_api_v1_moderation_appeals_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppealCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppealRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/moderation/decisions/mine": {
+      "get": {
+        "tags": [
+          "moderation"
+        ],
+        "summary": "List My Decisions",
+        "operationId": "list_my_decisions_api_v1_moderation_decisions_mine_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DecisionRead"
+                  },
+                  "type": "array",
+                  "title": "Response List My Decisions Api V1 Moderation Decisions Mine Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/moderation/appeals/{appeal_id}": {
+      "patch": {
+        "tags": [
+          "moderation"
+        ],
+        "summary": "Review Appeal",
+        "operationId": "review_appeal_api_v1_moderation_appeals__appeal_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "appeal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Appeal Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppealReviewCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppealResolutionRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AppealCreate": {
+        "properties": {
+          "decision_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Decision Id"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decision_id",
+          "reason"
+        ],
+        "title": "AppealCreate",
+        "description": "Request to appeal a moderation decision."
+      },
+      "AppealRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "decision_id": {
+            "type": "integer",
+            "title": "Decision Id"
+          },
+          "appellant_id": {
+            "type": "integer",
+            "title": "Appellant Id"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AppealStatus"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "decision_id",
+          "appellant_id",
+          "reason",
+          "status",
+          "created_at"
+        ],
+        "title": "AppealRead",
+        "description": "Appeal returned by the API."
+      },
+      "AppealResolutionRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "appeal_id": {
+            "type": "integer",
+            "title": "Appeal Id"
+          },
+          "reviewer_id": {
+            "type": "integer",
+            "title": "Reviewer Id"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/AppealStatus"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "appeal_id",
+          "reviewer_id",
+          "outcome",
+          "reason",
+          "created_at"
+        ],
+        "title": "AppealResolutionRead",
+        "description": "Recorded appeal review returned by the API."
+      },
+      "AppealReviewCreate": {
+        "properties": {
+          "outcome": {
+            "$ref": "#/components/schemas/AppealStatus"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "outcome",
+          "reason"
+        ],
+        "title": "AppealReviewCreate",
+        "description": "Request to review or escalate an appeal."
+      },
+      "AppealStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "escalated",
+          "upheld",
+          "overturned"
+        ],
+        "title": "AppealStatus",
+        "description": "Current state of an appeal."
+      },
+      "Audience": {
+        "type": "string",
+        "enum": [
+          "university",
+          "community"
+        ],
+        "title": "Audience",
+        "description": "Defines who is allowed to view a post."
+      },
+      "CommentCreate": {
+        "properties": {
+          "body": {
+            "type": "string",
+            "title": "Body",
+            "examples": [
+              "Nice post!"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "body"
+        ],
+        "title": "CommentCreate",
+        "description": "Information accepted when creating a comment."
+      },
+      "CommentRead": {
+        "properties": {
+          "comment_id": {
+            "type": "integer",
+            "title": "Comment Id"
+          },
+          "post_id": {
+            "type": "integer",
+            "title": "Post Id"
+          },
+          "author_id": {
+            "type": "integer",
+            "title": "Author Id"
+          },
+          "author_name": {
+            "type": "string",
+            "title": "Author Name"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "comment_id",
+          "post_id",
+          "author_id",
+          "author_name",
+          "body",
+          "created_at"
+        ],
+        "title": "CommentRead",
+        "description": "Comment information returned to an authorized user."
+      },
       "CommunityCreate": {
         "properties": {
           "name": {
@@ -859,6 +1885,65 @@
         "title": "CommunityRole",
         "description": "A user's role inside one community."
       },
+      "DecisionCreate": {
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/ModerationAction"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action",
+          "reason"
+        ],
+        "title": "DecisionCreate",
+        "description": "A moderation decision submitted by a moderator."
+      },
+      "DecisionRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "report_id": {
+            "type": "integer",
+            "title": "Report Id"
+          },
+          "moderator_id": {
+            "type": "integer",
+            "title": "Moderator Id"
+          },
+          "action": {
+            "$ref": "#/components/schemas/ModerationAction"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "report_id",
+          "moderator_id",
+          "action",
+          "reason",
+          "created_at"
+        ],
+        "title": "DecisionRead",
+        "description": "Stored moderation decision returned by the API."
+      },
       "GlobalRole": {
         "type": "string",
         "enum": [
@@ -908,6 +1993,30 @@
         ],
         "title": "HealthOut",
         "description": "The health check result."
+      },
+      "LikeRead": {
+        "properties": {
+          "post_id": {
+            "type": "integer",
+            "title": "Post Id"
+          },
+          "liked": {
+            "type": "boolean",
+            "title": "Liked"
+          },
+          "like_count": {
+            "type": "integer",
+            "title": "Like Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "post_id",
+          "liked",
+          "like_count"
+        ],
+        "title": "LikeRead",
+        "description": "Result returned after liking or unliking a post."
       },
       "LoginRequest": {
         "properties": {
@@ -1010,6 +2119,14 @@
         ],
         "title": "MembershipStatus",
         "description": "Whether a membership has been accepted yet."
+      },
+      "ModerationAction": {
+        "type": "string",
+        "enum": [
+          "dismiss",
+          "hide"
+        ],
+        "title": "ModerationAction"
       },
       "OfficialRequestCreate": {
         "properties": {
@@ -1136,6 +2253,140 @@
         "title": "OfficialRequestRead",
         "description": "An official status request and, once decided, the admin's decision."
       },
+      "PostCreate": {
+        "properties": {
+          "body": {
+            "type": "string",
+            "title": "Body",
+            "examples": [
+              "<p>Hello everyone!</p>"
+            ]
+          },
+          "audience": {
+            "$ref": "#/components/schemas/Audience",
+            "default": "university"
+          },
+          "community_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Community Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "body"
+        ],
+        "title": "PostCreate",
+        "description": "Information accepted when creating a post."
+      },
+      "PostRead": {
+        "properties": {
+          "post_id": {
+            "type": "integer",
+            "title": "Post Id"
+          },
+          "author_id": {
+            "type": "integer",
+            "title": "Author Id"
+          },
+          "author_name": {
+            "type": "string",
+            "title": "Author Name"
+          },
+          "community_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Community Id"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "audience": {
+            "$ref": "#/components/schemas/Audience"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "like_count": {
+            "type": "integer",
+            "title": "Like Count"
+          },
+          "comment_count": {
+            "type": "integer",
+            "title": "Comment Count"
+          },
+          "liked_by_me": {
+            "type": "boolean",
+            "title": "Liked By Me"
+          }
+        },
+        "type": "object",
+        "required": [
+          "post_id",
+          "author_id",
+          "author_name",
+          "community_id",
+          "body",
+          "audience",
+          "created_at",
+          "like_count",
+          "comment_count",
+          "liked_by_me"
+        ],
+        "title": "PostRead",
+        "description": "Post information returned to an authorized user."
+      },
+      "PostUpdate": {
+        "properties": {
+          "body": {
+            "type": "string",
+            "title": "Body",
+            "examples": [
+              "<p>Hello everyone!</p>"
+            ]
+          },
+          "audience": {
+            "$ref": "#/components/schemas/Audience",
+            "default": "university"
+          },
+          "community_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Community Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "body"
+        ],
+        "title": "PostUpdate",
+        "description": "Information accepted when editing a post."
+      },
       "RegisterRequest": {
         "properties": {
           "email": {
@@ -1223,6 +2474,113 @@
         ],
         "title": "RegisterResponse",
         "description": "The new account, plus the verification token that a real email would contain."
+      },
+      "ReportCreate": {
+        "properties": {
+          "post_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Id"
+          },
+          "comment_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment Id"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "ReportCreate",
+        "description": "Data required to report a post or comment."
+      },
+      "ReportRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "reporter_id": {
+            "type": "integer",
+            "title": "Reporter Id"
+          },
+          "post_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Id"
+          },
+          "comment_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment Id"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ReportStatus"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "reporter_id",
+          "post_id",
+          "comment_id",
+          "reason",
+          "status",
+          "created_at"
+        ],
+        "title": "ReportRead",
+        "description": "Report data returned by the API."
+      },
+      "ReportStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "dismissed",
+          "resolved"
+        ],
+        "title": "ReportStatus"
       },
       "RequestStatus": {
         "type": "string",
