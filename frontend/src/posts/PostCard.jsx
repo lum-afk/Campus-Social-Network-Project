@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { apiFetch } from "../api.js";
+import ReportButton from "../moderation/ReportButton.jsx";
 import RichTextEditor from "./RichTextEditor.jsx";
 import "./posts.css";
 
@@ -260,6 +261,7 @@ export default function PostCard({ post, currentUser, onUpdated, onDeleted }) {
       )}
 
       <div className="post-interactions">
+        {currentUser?.is_verified && <ReportButton target="post" id={post.post_id} />}
         <button
           type="button"
           className={`post-interaction-button ${post.liked_by_me ? "liked" : ""}`}
@@ -293,6 +295,9 @@ export default function PostCard({ post, currentUser, onUpdated, onDeleted }) {
               <strong>{comment.author_name}</strong>
 
               <p>{comment.body}</p>
+              {currentUser?.is_verified && (
+                <ReportButton target="comment" id={comment.comment_id} />
+              )}
 
               <time dateTime={comment.created_at}>
                 {new Date(comment.created_at).toLocaleString()}
