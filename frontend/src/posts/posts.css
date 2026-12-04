@@ -1,0 +1,532 @@
+/* Rich-text editor */
+
+.post-editor {
+  background: white;
+  border: 1px solid #d5ded9;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.post-editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px;
+  background: #f4f6f5;
+  border-bottom: 1px solid #d5ded9;
+}
+
+.post-editor-toolbar button {
+  background: white;
+  color: #1c2321;
+  border: 1px solid #d5ded9;
+  border-radius: 4px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.post-editor-toolbar button:hover {
+  background: #e5efeb;
+}
+
+.post-editor-toolbar button.active {
+  background: #0f6b5c;
+  color: white;
+  border-color: #0f6b5c;
+}
+
+.post-editor-toolbar button[title="Bold"] {
+  font-weight: bold;
+}
+
+.post-editor-toolbar button[title="Italic"] {
+  font-style: italic;
+}
+
+.post-editor-toolbar button[title="Underline"] {
+  text-decoration: underline;
+}
+
+.post-editor-content {
+  min-height: 140px;
+  padding: 16px;
+  outline: none;
+  overflow-wrap: anywhere;
+}
+
+.post-editor-content > :first-child {
+  margin-top: 0;
+}
+
+.post-editor-content a {
+  color: #0f6b5c;
+  text-decoration: underline;
+}
+
+.post-editor:focus-within {
+  border-color: #0f6b5c;
+}
+
+.post-character-count {
+  padding: 8px 12px;
+  text-align: right;
+  font-size: 13px;
+  color: #65736d;
+  border-top: 1px solid #d5ded9;
+}
+
+.post-character-count.over-limit {
+  color: #b42318;
+  font-weight: bold;
+}
+
+/* Post publishing form */
+
+.post-form {
+  background: white;
+  border: 1px solid #d5ded9;
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.post-form h2 {
+  margin-top: 0;
+  color: #0f6b5c;
+  font-size: 20px;
+}
+
+.post-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.post-form-field label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.post-form-field select {
+  padding: 10px;
+  border: 1px solid #d5ded9;
+  border-radius: 6px;
+  background: white;
+  color: #1c2321;
+  font: inherit;
+}
+
+.post-primary-button {
+  width: 100%;
+  margin-top: 16px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  background: #0f6b5c;
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.post-primary-button:hover:not(:disabled) {
+  background: #0b564a;
+}
+
+.post-primary-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.post-error {
+  color: #b42318;
+  font-size: 14px;
+}
+
+.post-success {
+  color: #0f6b5c;
+  font-size: 14px;
+}
+
+/* Campus feed */
+
+.feed-header {
+  margin-bottom: 24px;
+}
+
+.feed-header h1 {
+  margin-bottom: 12px;
+}
+
+.feed-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #d5ded9;
+}
+
+.feed-nav a {
+  color: #0f6b5c;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.feed-nav a:hover {
+  text-decoration: underline;
+}
+
+.feed-posts {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.feed-empty {
+  background: white;
+  border: 1px dashed #d5ded9;
+  border-radius: 10px;
+  padding: 30px;
+  text-align: center;
+  color: #65736d;
+}
+
+/* Individual post card */
+
+.post-card {
+  background: white;
+  border: 1px solid #d5ded9;
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.post-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.post-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #e5efeb;
+  color: #0f6b5c;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.post-card-header h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.post-meta {
+  color: #65736d;
+  font-size: 12px;
+}
+
+.post-body {
+  margin: 18px 0;
+  overflow-wrap: anywhere;
+}
+
+.post-body a {
+  color: #0f6b5c;
+  text-decoration: underline;
+}
+
+.post-interactions {
+  display: flex;
+  gap: 24px;
+  padding-top: 12px;
+  border-top: 1px solid #d5ded9;
+  color: #65736d;
+  font-size: 14px;
+}
+
+/* Post options menu */
+
+.post-menu {
+  position: relative;
+  margin-left: auto;
+  align-self: flex-start;
+}
+
+.post-menu-button {
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  padding: 2px 12px;
+  font-size: 24px;
+  color: #65736d;
+  cursor: pointer;
+}
+
+.post-menu-button:hover {
+  background: #f4f6f5;
+}
+
+.post-menu-dropdown {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  min-width: 150px;
+  z-index: 10;
+  background: white;
+  border: 1px solid #d5ded9;
+  border-radius: 8px;
+  padding: 5px;
+  box-shadow: 0 4px 12px #00000012;
+}
+
+.post-menu-dropdown button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  color: #1c2321;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.post-menu-dropdown button:hover {
+  background: #f4f6f5;
+}
+
+.post-menu-dropdown .post-delete-button {
+  color: #b42318;
+}
+
+/* Post editing */
+
+.post-edit-form {
+  margin: 16px 0;
+}
+
+.post-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.post-secondary-button,
+.post-save-button {
+  padding: 8px 16px;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.post-secondary-button {
+  background: white;
+  color: #1c2321;
+  border: 1px solid #d5ded9;
+}
+
+.post-save-button {
+  background: #0f6b5c;
+  color: white;
+  border: 1px solid #0f6b5c;
+}
+
+.post-save-button:hover:not(:disabled) {
+  background: #0b564a;
+}
+
+.post-save-button:disabled,
+.post-secondary-button:disabled,
+.post-menu-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Post editing and deletion */
+
+.post-menu {
+  position: relative;
+  margin-left: auto;
+}
+
+.post-menu-button {
+  border: none;
+  background: transparent;
+  color: #65736d;
+  font-size: 26px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.post-menu-button:hover {
+  background: #f4f6f5;
+}
+
+.post-menu-dropdown {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  min-width: 140px;
+  background: white;
+  border: 1px solid #d5ded9;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 8%);
+  z-index: 10;
+  overflow: hidden;
+}
+
+.post-menu-dropdown button {
+  display: block;
+  width: 100%;
+  padding: 10px 14px;
+  text-align: left;
+  background: white;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.post-menu-dropdown button:hover {
+  background: #f4f6f5;
+}
+
+.post-menu-dropdown .post-delete-button {
+  color: #b42318;
+}
+
+.post-edit-form {
+  margin: 18px 0;
+}
+
+.post-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.post-edit-actions .post-primary-button {
+  width: auto;
+  margin: 0;
+}
+
+.post-secondary-button {
+  padding: 10px 16px;
+  border: 1px solid #d5ded9;
+  border-radius: 6px;
+  background: white;
+  color: #1c2321;
+  font: inherit;
+  cursor: pointer;
+}
+
+.post-secondary-button:hover:not(:disabled) {
+  background: #f4f6f5;
+}
+
+/* Likes and comments */
+
+.post-interaction-button {
+  border: none;
+  background: transparent;
+  color: #65736d;
+  font: inherit;
+  padding: 6px 8px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.post-interaction-button:hover:not(:disabled) {
+  background: #f4f6f5;
+  color: #0f6b5c;
+}
+
+.post-interaction-button.liked {
+  color: #c43d50;
+  font-weight: 600;
+}
+
+.post-interaction-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.post-comments {
+  border-top: 1px solid #d5ded9;
+  margin-top: 12px;
+  padding-top: 16px;
+}
+
+.post-comment {
+  background: #f4f6f5;
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+
+.post-comment strong {
+  font-size: 14px;
+}
+
+.post-comment p {
+  margin: 6px 0;
+  white-space: pre-wrap;
+}
+
+.post-comment time {
+  font-size: 12px;
+  color: #65736d;
+}
+
+.post-no-comments {
+  font-size: 14px;
+  color: #65736d;
+}
+
+.post-comment-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d5ded9;
+  border-radius: 6px;
+  font: inherit;
+  resize: vertical;
+}
+
+.post-comment-form textarea:focus {
+  outline: 1px solid #0f6b5c;
+  border-color: #0f6b5c;
+}
+
+.post-comment-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.post-comment-count {
+  font-size: 13px;
+  color: #65736d;
+}
+
+.post-comment-actions .post-primary-button {
+  width: auto;
+  margin: 0;
+}

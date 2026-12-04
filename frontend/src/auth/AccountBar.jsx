@@ -35,6 +35,8 @@ export default function AccountBar() {
     <nav>
       <p>
         Logged in as <strong>{user.display_name}</strong> ({user.global_role}) |{" "}
+        <Link to="/feed">Feed</Link>
+        {" | "}
         <Link to="/communities">Communities</Link>
         {user.global_role === "admin" && (
           <>
