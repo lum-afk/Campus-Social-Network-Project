@@ -1,0 +1,19 @@
+.moderation-page article {
+  background: white;
+  border: 1px solid #dce4e0;
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  overflow-wrap: anywhere;
+}
+.moderation-form textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 4rem;
+  margin: 0.5rem 0;
+  font: inherit;
+}
+.moderation-form button {
+  margin: 0.25rem;
+}

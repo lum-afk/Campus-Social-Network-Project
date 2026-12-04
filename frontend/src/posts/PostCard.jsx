@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { apiFetch } from "../api.js";
+import DiscussionSummary from "../ai/DiscussionSummary.jsx";
+import ReportButton from "../moderation/ReportButton.jsx";
 import RichTextEditor from "./RichTextEditor.jsx";
 import "./posts.css";
 
@@ -260,6 +262,7 @@ export default function PostCard({ post, currentUser, onUpdated, onDeleted }) {
       )}
 
       <div className="post-interactions">
+        {currentUser?.is_verified && <ReportButton target="post" id={post.post_id} />}
         <button
           type="button"
           className={`post-interaction-button ${post.liked_by_me ? "liked" : ""}`}
@@ -282,6 +285,13 @@ export default function PostCard({ post, currentUser, onUpdated, onDeleted }) {
         </button>
       </div>
 
+      {currentUser?.is_verified && !editing && (
+        <DiscussionSummary
+          key={JSON.stringify([currentUser.id, post.post_id, post.body, post.comment_count])}
+          postId={post.post_id}
+        />
+      )}
+
       {commentsOpen && !editing && (
         <section className="post-comments" aria-label="Comments">
           {comments.length === 0 && (
@@ -293,6 +303,9 @@ export default function PostCard({ post, currentUser, onUpdated, onDeleted }) {
               <strong>{comment.author_name}</strong>
 
               <p>{comment.body}</p>
+              {currentUser?.is_verified && (
+                <ReportButton target="comment" id={comment.comment_id} />
+              )}
 
               <time dateTime={comment.created_at}>
                 {new Date(comment.created_at).toLocaleString()}

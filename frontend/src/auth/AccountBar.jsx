@@ -38,6 +38,8 @@ export default function AccountBar() {
         <Link to="/feed">Feed</Link>
         {" | "}
         <Link to="/communities">Communities</Link>
+        {" | "}
+        <Link to="/moderation">Moderation and appeals</Link>
         {user.global_role === "admin" && (
           <>
             {" "}
