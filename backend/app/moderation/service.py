@@ -4,8 +4,13 @@ from fastapi import HTTPException
 from sqlmodel import Session, select
 
 from app.auth.models import GlobalRole, User
-from app.moderation.models import Report, ReportStatus
-from app.moderation.schemas import ReportCreate
+from app.moderation.models import (
+    ModerationAction,
+    ModerationDecision,
+    Report,
+    ReportStatus,
+)
+from app.moderation.schemas import DecisionCreate, ReportCreate
 from app.posts.models import Comment, ContentStatus, Post
 from app.posts.service import can_view_post
 
@@ -80,3 +85,67 @@ def list_reports(
     statement = statement.order_by(Report.created_at.desc())
 
     return list(session.exec(statement).all())
+
+
+def decide_report(
+    session: Session,
+    user: User,
+    report_id: int,
+    data: DecisionCreate,
+) -> ModerationDecision:
+    """Resolve or dismiss a report and record the decision."""
+    require_moderator(user)
+
+    report = session.get(Report, report_id)
+
+    if report is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Report not found.",
+        )
+
+    if report.status != ReportStatus.PENDING:
+        raise HTTPException(
+            status_code=409,
+            detail="This report has already been processed.",
+        )
+
+    if data.action == ModerationAction.HIDE:
+        if report.comment_id is not None:
+            content = session.get(Comment, report.comment_id)
+        else:
+            content = session.get(Post, report.post_id)
+
+        if content is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Reported content not found.",
+            )
+
+        if content.status == ContentStatus.DELETED:
+            raise HTTPException(
+                status_code=409,
+                detail="Reported content has been deleted.",
+            )
+
+        content.status = ContentStatus.HIDDEN
+        session.add(content)
+
+        report.status = ReportStatus.RESOLVED
+
+    else:
+        report.status = ReportStatus.DISMISSED
+
+    decision = ModerationDecision(
+        report_id=report.id,
+        moderator_id=user.id,
+        action=data.action,
+        reason=data.reason,
+    )
+
+    session.add(report)
+    session.add(decision)
+    session.commit()
+    session.refresh(decision)
+
+    return decision
