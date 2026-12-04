@@ -1,6 +1,8 @@
 // The ONE helper every page uses to call the backend.
 // It sends and reads JSON and turns our error format {"detail": "..."} into an Error.
-// The auth feature will add the login token here, so every request carries it.
+// It also adds the saved login token, so every request carries it.
+
+import { getToken } from "./auth/session.js";
 
 /**
  * Call the Sila API and return the response body.
@@ -10,9 +12,15 @@
  * @throws {Error} With the backend's detail message when the request fails.
  */
 export async function apiFetch(path, options = {}) {
+  const headers = { "Content-Type": "application/json" };
+  const token = getToken();
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
   const response = await fetch(`/api/v1${path}`, {
     method: options.method ?? "GET",
-    headers: { "Content-Type": "application/json" },
+    headers,
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
   });
 
