@@ -3,7 +3,12 @@
 import pytest
 from pydantic import ValidationError
 
-from app.moderation.schemas import DecisionCreate, ReportCreate
+from app.moderation.schemas import (
+    AppealCreate,
+    AppealReviewCreate,
+    DecisionCreate,
+    ReportCreate,
+)
 
 
 def test_report_post():
@@ -46,3 +51,48 @@ def test_decision_rejects_invalid_action():
 def test_decision_requires_reason():
     with pytest.raises(ValidationError):
         DecisionCreate(action="hide", reason="   ")
+
+
+def test_appeal_valid():
+    appeal = AppealCreate(
+        decision_id=1,
+        reason="My post did not violate the rules.",
+    )
+    assert appeal.decision_id == 1
+
+
+def test_appeal_invalid_decision():
+    with pytest.raises(ValidationError):
+        AppealCreate(decision_id=0, reason="Review")
+
+
+@pytest.mark.parametrize("reason", ["", "   ", "x" * 501])
+def test_appeal_invalid_reason(reason):
+    with pytest.raises(ValidationError):
+        AppealCreate(decision_id=1, reason=reason)
+
+
+@pytest.mark.parametrize("outcome", ["upheld", "overturned", "escalated"])
+def test_appeal_review_valid(outcome):
+    review = AppealReviewCreate(
+        outcome=outcome,
+        reason="Evidence reviewed.",
+    )
+    assert review.outcome == outcome
+
+
+@pytest.mark.parametrize("outcome", ["pending", "delete"])
+def test_appeal_review_invalid_outcome(outcome):
+    with pytest.raises(ValidationError):
+        AppealReviewCreate(
+            outcome=outcome,
+            reason="Review",
+        )
+
+
+def test_appeal_review_requires_reason():
+    with pytest.raises(ValidationError):
+        AppealReviewCreate(
+            outcome="upheld",
+            reason="   ",
+        )

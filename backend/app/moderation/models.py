@@ -40,3 +40,38 @@ class ModerationDecision(SQLModel, table=True):
     action: ModerationAction
     reason: str = Field(max_length=500)
     created_at: datetime = Field(default_factory=utc_now)
+
+
+class AppealStatus(StrEnum):
+    """Current state of an appeal."""
+
+    PENDING = "pending"
+    ESCALATED = "escalated"
+    UPHELD = "upheld"
+    OVERTURNED = "overturned"
+
+
+class Appeal(SQLModel, table=True):
+    """An author's challenge to a moderation decision."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    decision_id: int = Field(
+        foreign_key="moderationdecision.id",
+        unique=True,
+        index=True,
+    )
+    appellant_id: int = Field(foreign_key="user.id", index=True)
+    reason: str = Field(max_length=500)
+    status: AppealStatus = Field(default=AppealStatus.PENDING)
+    created_at: datetime = Field(default_factory=utc_now)
+
+
+class AppealResolution(SQLModel, table=True):
+    """Audit record of an appeal review or escalation."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    appeal_id: int = Field(foreign_key="appeal.id", index=True)
+    reviewer_id: int = Field(foreign_key="user.id")
+    outcome: AppealStatus
+    reason: str = Field(max_length=500)
+    created_at: datetime = Field(default_factory=utc_now)
