@@ -42,6 +42,9 @@ cp backend/.env.example backend/.env
 Then set `SECRET_KEY` to a long random string. The AI settings (`LLM_*`) are optional: leave them
 empty and Sila still works, only the Summarize feature reports that it is unavailable.
 
+For local AI inference, model configuration and troubleshooting, see the
+[AI discussion summarization setup guide](docs/ai-setup.md).
+
 ## 3. Run
 
 Use two terminals, each starting in the repository root.
