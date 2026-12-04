@@ -30,7 +30,7 @@ Each team member is responsible for completing and maintaining the evidence for 
 | FR-04 | Real-Time Collaboration | Mohammed | Pending owner verification |
 | FR-05 | Audience Control and Privacy | Fatma | Implemented and tested |
 | FR-06 | Likes and Comments | Fatma | Implemented and tested |
-| FR-07 | Reporting, Moderation, and Appeals | Salama | Pending owner verification |
+| FR-07 | Reporting, Moderation, and Appeals | Salama | Implemented and tested locally |
 | FR-08 | AI Discussion Summarization | Salama | Pending owner verification |
 
 ## 3. Functional Requirements Evidence
@@ -352,22 +352,32 @@ All interaction endpoints check post visibility. Hidden comments are excluded fr
 
 **Owner:** Salama
 
-**Status:** Pending owner verification
+**Status:** Implemented and tested locally
 
 **Implementation:**
-- TODO: Describe implementation.
+
+- Verified users report visible posts or comments; moderators dismiss reports or hide content and record decisions.
+- Affected authors may appeal hiding decisions within seven days. Independent moderators review appeals; administrators handle escalated cases. Overturning restores content when no other active hiding decision remains.
 
 **Implementation evidence:**
-- TODO: Add code paths, functions and API endpoints.
+
+- `backend/app/moderation/models.py`, `schemas.py`, `service.py` and `router.py` implement persistence, validation, permissions and workflow.
+- Under `/api/v1/moderation`: `POST /reports`, `GET /reports`, `POST /reports/{report_id}/decision`, `POST /appeals`, `GET /appeals`, `GET /decisions/mine`, `PATCH /appeals/{appeal_id}`.
+- `frontend/src/moderation/` contains `ModerationPage.jsx`, `ReportButton.jsx`, `ReasonForm.jsx` and styling.
 
 **Testing evidence:**
-- TODO: Add automated tests and manual testing results.
+
+- `backend/tests/test_moderation.py` covers report, decision and appeal schema validation.
+- `backend/tests/test_moderation_api.py` covers appeal lifecycle, expiry, escalation and access restrictions.
+- Local integrated run: 139 backend tests passed; Ruff, frontend lint, formatting and production build passed. Manual browser testing covered reporting, independent review, overturn and administrator uphold.
 
 **Related pull requests:**
-- TODO
+
+- Pending publication of `feature/moderation`.
 
 **Known limitations:**
-- TODO
+
+- Concurrent moderation requests and production deployment have not been verified. Frontend build reports a non-blocking bundle-size warning.
 
 ### FR-08 — AI Discussion Summarization
 
