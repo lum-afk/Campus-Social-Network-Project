@@ -34,6 +34,7 @@ def clean_html(body: str) -> str:
         tags=ALLOWED_TAGS,
         attributes=ALLOWED_ATTRIBUTES,
         url_schemes=ALLOWED_URL_SCHEMES,
+        url_relative="deny",
         clean_content_tags={"script", "style"},
         link_rel=None,
     )

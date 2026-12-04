@@ -48,3 +48,15 @@ def test_fr03_data_links_are_removed():
     """Data URLs must not be allowed."""
     body = '<a href="data:text/html,Hello">Link</a>'
     assert clean_html(body) == "<a>Link</a>"
+
+
+def test_fr03_relative_links_are_removed():
+    """Links without an allowed scheme must be removed."""
+    body = '<a href="/login">Link</a>'
+    assert clean_html(body) == "<a>Link</a>"
+
+
+def test_fr03_protocol_relative_links_are_removed():
+    """Protocol-relative links must not be allowed."""
+    body = '<a href="//example.com">Link</a>'
+    assert clean_html(body) == "<a>Link</a>"
