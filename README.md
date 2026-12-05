@@ -71,7 +71,33 @@ The frontend forwards every `/api` request to the backend, so no other setup is 
 
 ## 4. Load demonstration data
 
-Coming soon: a script that fills the database with fictional users, communities and posts.
+From the repository root, with the backend stopped or running:
+
+```bash
+cd backend
+uv run python -m scripts.seed
+cd ..
+```
+
+It fills an empty database with fictional accounts, communities, posts, a pending report, a
+pending official request and a shared draft. It refuses to run if the database already has data:
+to start again, delete `backend/sila.db` first.
+
+Every demo account uses the password `SilaDemo2026` (fictional data only):
+
+| Email | Role | Use it to show |
+|---|---|---|
+| `amal@university.example` | student, organizer of Robotics Club | Posts, and live draft editing |
+| `bilal@university.example` | student, second organizer of Robotics Club | The other side of live draft editing |
+| `chen@university.example` | student, waiting to join Chess Society | A refused access: cannot see Chess Society posts or edit drafts |
+| `dana@university.example` | student, organizer of Chess Society and Debate Club | Approving Chen's join request |
+| `mona@university.example` | moderator | Reviewing the pending report |
+| `majid@university.example` | moderator | Independent review of an appeal |
+| `ada@university.example` | admin | Deciding Debate Club's official status |
+
+**Live collaboration demo:** log in as Amal in one browser and as Bilal in a private window (or
+another browser), open **Drafts → Spring robotics fair** in both, and save in one: the other
+updates without reloading.
 
 ## 5. Run the tests
 
