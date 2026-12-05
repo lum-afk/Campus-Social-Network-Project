@@ -11,6 +11,7 @@ dependencies = [
     "pyjwt>=2.15.1",
     "sqlmodel>=0.0.50",
     "uvicorn>=0.55.0",
+    "websockets>=17.4",
 ]
 
 [tool.uv]
