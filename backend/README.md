@@ -16,16 +16,20 @@ backend/
 │   │   ├── config.py      settings read from .env
 │   │   ├── database.py    engine, get_session, create_tables, foreign keys on
 │   │   ├── errors.py      one error format: {"detail": "Readable message"}
+│   │   ├── sanitize.py    clean_html: allow-list sanitizer for rich-text HTML
 │   │   ├── security.py    bcrypt password hashing, create and decode JWT tokens
 │   │   └── deps.py        get_current_user, require_role
 │   ├── auth/              C2 identity and access (FR-01)
-│   └── communities/       C3 communities and memberships (FR-02)
+│   ├── communities/       C3 communities and memberships (FR-02)
+│   ├── posts/             posts, audience, likes and comments (FR-03, FR-05, FR-06)
+│   ├── moderation/        reports, decisions and appeals (FR-07)
+│   └── ai/                AI discussion summarization (FR-08)
 ├── scripts/
 │   └── export_openapi.py  writes docs/openapi.json
 └── tests/                 one test file per feature
 ```
 
-Teammates add `posts/`, `drafts/`, `moderation/` and `ai/` in the same way.
+Real-time collaboration (FR-04, shared drafts and WebSockets) follows the same pattern.
 
 ## Every feature folder has the same four files
 
@@ -35,6 +39,8 @@ Teammates add `posts/`, `drafts/`, `moderation/` and `ai/` in the same way.
 | `schemas.py` | Request and response shapes, with examples for the API specification |
 | `service.py` | The rules and database work, as plain functions that are easy to test |
 | `router.py` | The endpoints: read the request, check who is calling, call the service |
+
+The `ai/` folder has no database tables, so it uses `provider.py` and `discussion.py` instead of `models.py` and `service.py`.
 
 Every request follows the same path:
 `router → get_current_user (401) → permission check (403) → service → response model`.
@@ -53,6 +59,17 @@ The backend makes every permission decision; the frontend only shows the result.
 | Join (open) or request (restricted) | `POST /api/v1/communities/{id}/memberships` | `communities/service.py` → `join_community` |
 | Organizer approves or rejects | `GET`, `PATCH`, `DELETE /api/v1/communities/{id}/memberships/...` | `communities/service.py` → `require_organizer` |
 | Official status (admin decides) | `POST /api/v1/communities/{id}/official-requests`, `GET`, `PATCH /api/v1/official-requests/...` | `communities/service.py` → `decide_official_request` |
+| Create and list posts | `POST`, `GET /api/v1/posts` | `posts/service.py` |
+| View, edit, delete a post | `GET`, `PATCH`, `DELETE /api/v1/posts/{post_id}` | `posts/service.py` |
+| Communities a user can post to | `GET /api/v1/posts/available-communities` | `posts/service.py` |
+| Who can see a post (audience) | all post endpoints | `posts/service.py` → `can_view_post` |
+| Rich text cleaned before saving | — | `core/sanitize.py` → `clean_html` |
+| Like and unlike | `PUT`, `DELETE /api/v1/posts/{post_id}/likes/me` | `posts/service.py` |
+| Comments | `POST`, `GET /api/v1/posts/{post_id}/comments` | `posts/service.py` |
+| Report content | `POST`, `GET /api/v1/moderation/reports` | `moderation/service.py` |
+| Moderator decision | `POST /api/v1/moderation/reports/{report_id}/decision` | `moderation/service.py` |
+| Appeals | `POST`, `GET /api/v1/moderation/appeals`, `PATCH /api/v1/moderation/appeals/{appeal_id}`, `GET /api/v1/moderation/decisions/mine` | `moderation/service.py` |
+| AI discussion summary | `POST /api/v1/posts/{post_id}/summary` | `ai/router.py`, `ai/provider.py` |
 
 ## Shared helpers for other features
 
