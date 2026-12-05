@@ -85,15 +85,23 @@ frontend/
     │   ├── useDraftSocket.js
     │   ├── draftState.js
     │   └── drafts.css
-    └── posts/
-        ├── FeedPage.jsx
-        ├── PostCard.jsx
-        ├── PostForm.jsx
-        ├── RichTextEditor.jsx
-        └── posts.css
+    ├── posts/
+    │   ├── FeedPage.jsx
+    │   ├── PostCard.jsx
+    │   ├── PostForm.jsx
+    │   ├── RichTextEditor.jsx
+    │   └── posts.css
+    ├── moderation/
+    │   ├── ModerationPage.jsx
+    │   ├── ReportButton.jsx
+    │   ├── ReasonForm.jsx
+    │   └── moderation.css
+    └── ai/
+        ├── DiscussionSummary.jsx
+        └── summary.css
 ```
 
-Additional feature directories and routes should be documented by their respective owners when collaboration, moderation and AI integration are finalized.
+The frontend is organized by feature. AI summarization is integrated into the post discussion interface rather than exposed as a separate application route.
 
 ## 5. Application Routing
 
