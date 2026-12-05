@@ -3,7 +3,7 @@
 
 **Course:** AI1220 — Software, Web & Mobile Engineering  
 **Assignment:** Assignment 2  
-**Last updated:** 4 December 2026
+**Last updated:** 5 December 2026
 
 ## 1. Purpose
 
@@ -54,16 +54,8 @@ Each team member is responsible for completing and maintaining the evidence for 
 - Frontend: frontend/src/auth/ (RegisterPage, VerifyPage, LoginPage, AccountBar, session.js)
 
 **Testing evidence:**
-
-Final integrated verification at commit `58fd59f`:
-
-- Backend: 199 automated tests passed in 53.48 seconds.
-- Ruff linting passed; all 64 files were correctly formatted.
-- Frontend ESLint and Prettier checks passed.
-- Vite production build succeeded.
-- npm reported zero vulnerabilities.
-- Locked backend dependencies and frontend dependencies installed successfully in a separate verification worktree.
-- The frontend bundle-size warning remains a documented, non-blocking limitation.
+- backend/tests/test_auth.py: 14 automated tests, all passing, including test_fr01_student_can_register_verify_and_log_in, test_fr01_unapproved_domain_is_rejected, test_fr01_password_is_stored_only_as_hash, test_fr01_invalid_credentials_are_rejected, test_fr01_unverified_user_cannot_log_in, test_fr01_expired_token_is_rejected, test_fr01_verification_token_works_only_once and test_fr01_require_role_refuses_wrong_role.
+- Manual browser testing: wrong domain rejected, register, verify, wrong password rejected, login, logout.
 
 **Related pull requests:**
 - #6 (backend), #8 (pages and documentation)
@@ -650,10 +642,13 @@ This is not the final test count for the complete integrated application.
 
 ### Final integration verification
 
-- Integrated backend verification at commit f68686f: 192 tests passed in 44.15 seconds.
-- Ruff lint and formatting passed (61 files). ESLint, Prettier and Vite production build passed. npm reported zero vulnerabilities. Non-blocking bundle-size and install-script warnings were observed.
-- Integrated automated tests passed for the application at commit f68686f. Feature-level manual browser verification was also completed.
-- Clean Git worktree installation verified using uv sync --locked and npm ci. Mohammed reported fresh-clone verification during feature development.
+- Integrated backend verification at commit `58fd59f`: 199 tests passed in 53.48 seconds.
+- Ruff lint and formatting passed (64 files).
+- ESLint, Prettier and Vite production build passed.
+- npm reported zero vulnerabilities.
+- Non-blocking bundle-size and install-script warnings were observed.
+- Clean Git worktree installation verified using uv sync --locked and npm ci.
+- Mohammed reported fresh-clone verification during feature development.
 - The final submission revision will be identified by the assignment-2 Git tag.
 
 ## 8. Contribution and Review Evidence
@@ -684,5 +679,5 @@ Each team member must complete their assigned sections and verify that the recor
 - [x] Mohammed — FR-04, US-02, NFR-03, NFR-04, NFR-10 and SC-06 completed.
 - [x] Salama — FR-07, FR-08, US-03 and US-04 completed.
 - [ ] Shared non-functional requirements reviewed.
-- [ ] Final integration and fresh-clone testing recorded.
+- [x] Final integration and fresh-clone testing recorded.
 - [ ] Documentation checked against the final submission version.
