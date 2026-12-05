@@ -8,6 +8,8 @@ import VerifyPage from "./auth/VerifyPage.jsx";
 import CommunitiesPage from "./communities/CommunitiesPage.jsx";
 import CommunityPage from "./communities/CommunityPage.jsx";
 import OfficialRequestsPage from "./communities/OfficialRequestsPage.jsx";
+import DraftEditorPage from "./drafts/DraftEditorPage.jsx";
+import DraftsPage from "./drafts/DraftsPage.jsx";
 import FeedPage from "./posts/FeedPage.jsx";
 
 /** The app's pages. Each feature adds its pages here, one Route line each. */
@@ -24,6 +26,8 @@ export default function App() {
         <Route path="/communities" element={<CommunitiesPage />} />
         <Route path="/communities/:communityId" element={<CommunityPage />} />
         <Route path="/official-requests" element={<OfficialRequestsPage />} />
+        <Route path="/drafts" element={<DraftsPage />} />
+        <Route path="/drafts/:draftId" element={<DraftEditorPage />} />
       </Routes>
     </BrowserRouter>
   );
