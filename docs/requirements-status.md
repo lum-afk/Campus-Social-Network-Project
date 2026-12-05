@@ -373,7 +373,7 @@ All interaction endpoints check post visibility. Hidden comments are excluded fr
 
 **Related pull requests:**
 
-- Pending publication of `feature/moderation`.
+- [PR #13](https://github.com/lum-afk/Campus-Social-Network-Project/pull/13) — merged into main.
 
 **Known limitations:**
 
@@ -423,7 +423,7 @@ All interaction endpoints check post visibility. Hidden comments are excluded fr
 
 **Related pull requests:**
 
-- AI implementation branch: `feature/ai-summarization`; pull request pending.
+- [PR #14](https://github.com/lum-afk/Campus-Social-Network-Project/pull/14) — merged into feature/moderation and integrated into main through PR #13.
 
 **Known limitations:**
 
@@ -607,11 +607,13 @@ This is not the final test count for the complete integrated application.
 | Fatma | Posts, audience controls, likes and comments | [#9](https://github.com/lum-afk/Campus-Social-Network-Project/pull/9), [#10](https://github.com/lum-afk/Campus-Social-Network-Project/pull/10), [#11](https://github.com/lum-afk/Campus-Social-Network-Project/pull/11) |
 | Fatima | Authentication and communities | TODO: Owner confirmation |
 | Mohammed | Setup and real-time collaboration | TODO: Owner confirmation |
-| Salama | Moderation and AI | TODO: Owner confirmation |
+| Salama | Moderation and AI | [#13](https://github.com/lum-afk/Campus-Social-Network-Project/pull/13), [#14](https://github.com/lum-afk/Campus-Social-Network-Project/pull/14) |
 
 ## 9. AI Assistance
 
 ChatGPT assisted Fatma with implementation guidance, code drafting, debugging, automated test development and documentation preparation. The implementation was run locally, automated tests were executed, and the main features were manually tested through the browser.
+
+ChatGPT assisted Salama with implementation guidance, code drafting, debugging, and automated tests. The moderation and AI features were tested locally using automated tests and manual browser workflows.
 
 Other team members should record their own AI assistance where applicable.
 
