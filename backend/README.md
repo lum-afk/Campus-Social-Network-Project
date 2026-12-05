@@ -23,13 +23,14 @@ backend/
 │   ├── communities/       C3 communities and memberships (FR-02)
 │   ├── posts/             posts, audience, likes and comments (FR-03, FR-05, FR-06)
 │   ├── moderation/        reports, decisions and appeals (FR-07)
-│   └── ai/                AI discussion summarization (FR-08)
+│   ├── ai/                AI discussion summarization (FR-08)
+│   └── drafts/            shared drafts and live WebSocket editing (FR-04)
 ├── scripts/
 │   └── export_openapi.py  writes docs/openapi.json
 └── tests/                 one test file per feature
 ```
 
-Real-time collaboration (FR-04, shared drafts and WebSockets) follows the same pattern.
+`drafts/` also has `rooms.py` (who is connected to each draft) and `ws.py` (the WebSocket channel); see `docs/websocket.md`.
 
 ## Every feature folder has the same four files
 
@@ -70,6 +71,10 @@ The backend makes every permission decision; the frontend only shows the result.
 | Moderator decision | `POST /api/v1/moderation/reports/{report_id}/decision` | `moderation/service.py` |
 | Appeals | `POST`, `GET /api/v1/moderation/appeals`, `PATCH /api/v1/moderation/appeals/{appeal_id}`, `GET /api/v1/moderation/decisions/mine` | `moderation/service.py` |
 | AI discussion summary | `POST /api/v1/posts/{post_id}/summary` | `ai/router.py`, `ai/provider.py` |
+| Create, list and view shared drafts | `POST`, `GET /api/v1/drafts`, `GET /api/v1/drafts/{draft_id}` | `drafts/service.py` |
+| Communities the user organizes (can draft in) | `GET /api/v1/drafts/communities` | `drafts/service.py` |
+| Publish a draft as a post | `POST /api/v1/drafts/{draft_id}/publish` | `drafts/service.py` |
+| Live draft editing (WebSocket) | `/api/v1/drafts/{draft_id}/events?token=...` | `drafts/ws.py`, `drafts/rooms.py`, see `docs/websocket.md` |
 
 ## Shared helpers for other features
 
