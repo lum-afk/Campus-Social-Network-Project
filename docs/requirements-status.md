@@ -610,11 +610,11 @@ This is not the final test count for the complete integrated application.
 
 ### Final integration verification
 
-- TODO: Record the final integrated backend test count.
-- TODO: Record frontend lint, formatting and build results.
-- TODO: Verify interactions between all feature modules.
-- TODO: Record fresh-clone testing on another laptop.
-- TODO: Record the final submission commit and assignment-2 tag.
+- Integrated backend verification at commit f68686f: 192 tests passed in 44.15 seconds.
+- Ruff lint and formatting passed (61 files). ESLint, Prettier and Vite production build passed. npm reported zero vulnerabilities. Non-blocking bundle-size and install-script warnings were observed.
+- Integrated automated tests passed for the application at commit f68686f. Feature-level manual browser verification was also completed.
+- Clean Git worktree installation verified using uv sync --locked and npm ci. Mohammed reported fresh-clone verification during feature development.
+- The final submission revision will be identified by the assignment-2 Git tag.
 
 ## 8. Contribution and Review Evidence
 
@@ -640,7 +640,7 @@ Each team member must complete their assigned sections and verify that the recor
 - [ ] Fatma — FR-03, FR-05, FR-06, US-01 and SC-03 reviewed.
 - [x] Fatima — FR-01, FR-02, SC-01, SC-02 and SC-04 completed.
 - [ ] Mohammed — FR-04, US-02 and relevant non-functional requirements completed.
-- [ ] Salama — FR-07, FR-08, US-03 and US-04 completed.
+- [x] Salama — FR-07, FR-08, US-03 and US-04 completed.
 - [ ] Shared non-functional requirements reviewed.
 - [ ] Final integration and fresh-clone testing recorded.
 - [ ] Documentation checked against the final submission version.
