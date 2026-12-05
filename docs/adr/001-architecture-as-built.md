@@ -6,7 +6,7 @@ This document records the implemented architecture and differences from the Assi
 
 ## ADR-01: Modular monolith
 
-The backend uses a single FastAPI application organized into authentication, communities, posts, moderation, AI integration and shared core modules.
+The backend uses a single FastAPI application organized into authentication, communities, posts, draft collaboration, moderation, AI integration and shared core modules.
 
 This keeps local deployment and integration straightforward while maintaining separation of responsibilities.
 
@@ -16,11 +16,17 @@ The implemented application uses SQLite with SQLModel instead of the originally 
 
 SQLite simplifies local setup and demonstration without requiring a separate database server. PostgreSQL remains a possible future deployment option.
 
-## ADR-03: REST-based communication
+## ADR-03: REST and WebSocket communication
 
-The React frontend communicates with the FastAPI backend using REST endpoints and JSON.
+The React frontend uses REST endpoints and JSON for standard operations and authenticated WebSocket connections for real-time draft collaboration.
 
-WebSocket-based collaborative editing from the original blueprint is not implemented in the current version.
+Shared drafts use the WebSocket channel `/api/v1/drafts/{draft_id}/events`.
+
+Approved community organizers can collaborate on persistent drafts. Version-based optimistic concurrency prevents stale saves from overwriting newer changes. The frontend reconnects using backoff and jitter.
+
+The room manager runs in memory within one backend process. This simplifies local deployment but does not provide distributed multi-worker collaboration.
+
+See [the WebSocket contract](../websocket.md) for authentication, message formats, errors and reconnection behavior.
 
 ## ADR-04: Optional AI integration
 
@@ -46,6 +52,8 @@ Each moderation decision can receive at most one appeal through the unique decis
 
 Multiple appeal resolution records support review and escalation history.
 
+Drafts reference their community and owner. Each draft has a version counter and an editing or published status. The nullable, unique published_post_id foreign key associates a published draft with at most one post.
+
 ## ADR-07: Current deployment scope
 
 The demonstrated deployment runs React with Vite, FastAPI with Uvicorn, SQLite and an optional local LM Studio server.
@@ -57,8 +65,8 @@ Production HTTPS infrastructure, external email delivery and PostgreSQL are not 
 | Planned design | Current implementation |
 | --- | --- |
 | PostgreSQL | SQLite |
-| REST and WebSockets | REST and JSON |
-| Collaborative draft editing | Not implemented |
+| REST and WebSockets | REST JSON and authenticated draft WebSocket |
+| Collaborative draft editing | Persistent versioned drafts and live WebSocket updates |
 | External AI provider | Configurable provider tested with LM Studio |
 | Generic audit entity | Dedicated moderation and appeal records |
 | Composite membership primary key | Individual ID with unique membership pair |

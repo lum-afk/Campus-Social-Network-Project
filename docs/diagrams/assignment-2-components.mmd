@@ -2,10 +2,11 @@ flowchart TB
     WEB["React frontend"]
 
     subgraph API["FastAPI backend"]
-        C1["C1 HTTP Gateway<br/>main.py and feature routers"]
+        C1["C1 HTTP and WebSocket Gateway<br/>main.py and feature routers"]
         C2["C2 Identity and Access<br/>Authentication, JWT and bcrypt"]
         C3["C3 Communities<br/>Membership and official requests"]
         C4["C4 Publishing<br/>Posts, comments and likes"]
+        C5["C5 Draft Collaboration<br/>REST, WebSocket, rooms and version conflicts"]
         C6["C6 Moderation<br/>Reports, decisions and appeals"]
         C7["C7 AI Integration<br/>Discussion filtering and summarization"]
         CORE["Shared core<br/>Configuration, security, validation and database sessions"]
@@ -13,12 +14,14 @@ flowchart TB
         C1 --> C2
         C1 --> C3
         C1 --> C4
+        C1 --> C5
         C1 --> C6
         C1 --> C7
 
         C2 --> CORE
         C3 --> CORE
         C4 --> CORE
+        C5 --> CORE
         C6 --> CORE
         C7 --> CORE
     end
@@ -26,7 +29,7 @@ flowchart TB
     DB[("SQLite database")]
     AI["Optional LLM provider"]
 
-    WEB -->|REST and JSON| C1
+    WEB -->|REST JSON and WebSocket| C1
     CORE -->|SQLModel| DB
     C7 -->|Summary request| AI
     AI -->|Generated response| C7

@@ -1,4 +1,7 @@
 erDiagram
+    USER ||--o{ DRAFT : owns
+    COMMUNITY ||--o{ DRAFT : contains
+    DRAFT o|--o| POST : publishes_as
     USER ||--o{ COMMUNITY : creates
     USER ||--o{ MEMBERSHIP : holds
     COMMUNITY ||--o{ MEMBERSHIP : has
@@ -121,4 +124,16 @@ erDiagram
         string outcome
         string reason
         datetime created_at
+    }
+
+    DRAFT {
+        int id PK
+        int community_id FK
+        int owner_id FK
+        string title "maximum 100 characters"
+        string body
+        int version "default 1"
+        string status "editing or published"
+        int published_post_id FK, UK "nullable"
+        datetime updated_at
     }

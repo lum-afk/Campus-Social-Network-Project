@@ -6,7 +6,7 @@ flowchart TB
         API["FastAPI backend<br/>Python 3.13"]
         DB[("SQLite database<br/>sila.db")]
 
-        WEB -->|REST API, JSON and JWT Bearer tokens| API
+        WEB -->|REST JSON and authenticated WebSocket| API
         API -->|SQLModel queries and transactions| DB
     end
 

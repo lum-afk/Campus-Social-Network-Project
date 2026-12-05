@@ -2,7 +2,7 @@
 
 ## Assignment 2 — Architecture as Built
 
-The updated architecture diagrams describe the implemented Sila system at commit `78f8fd3`.
+The updated architecture diagrams describe the Assignment 2 implementation, including real-time draft collaboration.
 
 ### Editable diagram sources
 
@@ -21,12 +21,14 @@ The updated architecture reflects:
 
 - React frontend and FastAPI backend.
 - SQLite persistence using SQLModel.
-- REST API communication.
+- REST API and authenticated WebSocket communication.
+- Shared draft editing with version-based conflict detection.
+- Twelve persistent database entities, including Draft.
 - Authentication and role-based access control.
 - Moderation and appeal audit records.
 - Configurable AI summarization tested with LM Studio.
 
-Real-time collaboration is not represented as implemented in this snapshot and requires confirmation against the final submission.
+Real-time collaboration uses authenticated WebSocket connections, persistent draft versions, conflict detection and in-memory room management. See the [WebSocket contract](../websocket.md).
 
 ## Assignment 1 — Historical Design
 
