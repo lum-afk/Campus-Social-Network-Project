@@ -1,0 +1,15 @@
+flowchart LR
+    Student["Verified student"]
+    Organizer["Community organizer"]
+    Moderator["Moderator"]
+    Admin["Administrator"]
+
+    Sila["Sila Campus Social Network<br/>Private social network for one university"]
+    AI["Optional LLM provider<br/>LM Studio tested locally"]
+
+    Student -->|Posts, comments, likes, reports and summaries| Sila
+    Organizer -->|Community management and shared draft editing| Sila
+    Moderator -->|Reports, decisions and appeal reviews| Sila
+    Admin -->|Official requests and escalated appeals| Sila
+    Sila -->|Authorized discussion text| AI
+    AI -->|Generated summary| Sila

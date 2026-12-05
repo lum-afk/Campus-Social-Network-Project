@@ -418,7 +418,7 @@ All interaction endpoints check post visibility. Hidden comments are excluded fr
 
 **Related pull requests:**
 
-- Pending publication of `feature/moderation`.
+- [PR #13](https://github.com/lum-afk/Campus-Social-Network-Project/pull/13) — merged into main.
 
 **Known limitations:**
 
@@ -468,7 +468,7 @@ All interaction endpoints check post visibility. Hidden comments are excluded fr
 
 **Related pull requests:**
 
-- AI implementation branch: `feature/ai-summarization`; pull request pending.
+- [PR #14](https://github.com/lum-afk/Campus-Social-Network-Project/pull/14) — merged into feature/moderation and integrated into main through PR #13.
 
 **Known limitations:**
 
@@ -642,11 +642,11 @@ This is not the final test count for the complete integrated application.
 
 ### Final integration verification
 
-- TODO: Record the final integrated backend test count.
-- TODO: Record frontend lint, formatting and build results.
-- TODO: Verify interactions between all feature modules.
-- TODO: Record fresh-clone testing on another laptop.
-- TODO: Record the final submission commit and assignment-2 tag.
+- Integrated backend verification at commit f68686f: 192 tests passed in 44.15 seconds.
+- Ruff lint and formatting passed (61 files). ESLint, Prettier and Vite production build passed. npm reported zero vulnerabilities. Non-blocking bundle-size and install-script warnings were observed.
+- Integrated automated tests passed for the application at commit f68686f. Feature-level manual browser verification was also completed.
+- Clean Git worktree installation verified using uv sync --locked and npm ci. Mohammed reported fresh-clone verification during feature development.
+- The final submission revision will be identified by the assignment-2 Git tag.
 
 ## 8. Contribution and Review Evidence
 
@@ -654,14 +654,16 @@ This is not the final test count for the complete integrated application.
 |---|---|---|
 | Fatma | Posts, audience controls, likes and comments | [#9](https://github.com/lum-afk/Campus-Social-Network-Project/pull/9), [#10](https://github.com/lum-afk/Campus-Social-Network-Project/pull/10), [#11](https://github.com/lum-afk/Campus-Social-Network-Project/pull/11) |
 | Fatima | Authentication and communities | Confirmed |
-| Mohammed | Setup, real-time collaboration and demo data | [#4](https://github.com/lum-afk/Campus-Social-Network-Project/pull/4), [#5](https://github.com/lum-afk/Campus-Social-Network-Project/pull/5), [#18](https://github.com/lum-afk/Campus-Social-Network-Project/pull/18), [#19](https://github.com/lum-afk/Campus-Social-Network-Project/pull/19), demo data PR (this change) |
-| Salama | Moderation and AI | TODO: Owner confirmation |
+| Mohammed | Setup, real-time collaboration and demo data | [#4](https://github.com/lum-afk/Campus-Social-Network-Project/pull/4), [#5](https://github.com/lum-afk/Campus-Social-Network-Project/pull/5), [#18](https://github.com/lum-afk/Campus-Social-Network-Project/pull/18), [#19](https://github.com/lum-afk/Campus-Social-Network-Project/pull/19), [#22](https://github.com/lum-afk/Campus-Social-Network-Project/pull/22) |
+| Salama | Moderation and AI | [#13](https://github.com/lum-afk/Campus-Social-Network-Project/pull/13), [#14](https://github.com/lum-afk/Campus-Social-Network-Project/pull/14) |
 
 ## 9. AI Assistance
 
 ChatGPT assisted Fatma with implementation guidance, code drafting, debugging, automated test development and documentation preparation. The implementation was run locally, automated tests were executed, and the main features were manually tested through the browser.
 
 Claude Code assisted Mohammed with the setup, the draft collaboration backend and frontend, the demo-data script, the NFR-10 measurement and this evidence. Every change was reviewed, the automated tests and linters were run, and the collaboration feature was tested live with two users in the browser. Commit messages and pull requests record the AI assistance.
+
+ChatGPT assisted Salama with implementation guidance, code drafting, debugging, and automated tests. The moderation and AI features were tested locally using automated tests and manual browser workflows.
 
 Other team members should record their own AI assistance where applicable.
 
@@ -672,7 +674,7 @@ Each team member must complete their assigned sections and verify that the recor
 - [ ] Fatma — FR-03, FR-05, FR-06, US-01 and SC-03 reviewed.
 - [x] Fatima — FR-01, FR-02, SC-01, SC-02 and SC-04 completed.
 - [x] Mohammed — FR-04, US-02, NFR-03, NFR-04, NFR-10 and SC-06 completed.
-- [ ] Salama — FR-07, FR-08, US-03 and US-04 completed.
+- [x] Salama — FR-07, FR-08, US-03 and US-04 completed.
 - [ ] Shared non-functional requirements reviewed.
 - [ ] Final integration and fresh-clone testing recorded.
 - [ ] Documentation checked against the final submission version.
