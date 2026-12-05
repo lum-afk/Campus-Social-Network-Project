@@ -28,7 +28,9 @@ def free_port() -> int:
 def test_fr04_real_server_accepts_websocket_connections(session):
     app.dependency_overrides[get_session] = lambda: session
     port = free_port()
-    server = uvicorn.Server(uvicorn.Config(app, port=port, log_level="error"))
+    # lifespan="off": skip the startup step, which would create tables in the real sila.db.
+    # The test database is supplied through the dependency override above instead.
+    server = uvicorn.Server(uvicorn.Config(app, port=port, log_level="error", lifespan="off"))
     thread = threading.Thread(target=server.run, daemon=True)
     thread.start()
     try:
