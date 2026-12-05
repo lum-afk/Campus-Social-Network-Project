@@ -21,6 +21,8 @@ def session(tmp_path):
     create_tables(test_engine)
     with Session(test_engine) as test_session:
         yield test_session
+    # Close every connection the engine opened, so no database is left open.
+    test_engine.dispose()
 
 
 @pytest.fixture

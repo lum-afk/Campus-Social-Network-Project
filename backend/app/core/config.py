@@ -11,8 +11,10 @@ class Settings(BaseSettings):
     # Database: a SQLite file in the backend folder.
     database_url: str = "sqlite:///./sila.db"
 
-    # Login tokens (used by the auth feature).
-    secret_key: str = "change-me-in-your-env-file"
+    # Login tokens (used by the auth feature). This default is only for development
+    # and tests; set a long random SECRET_KEY in .env. It is at least 32 characters,
+    # the minimum the JWT library recommends for HS256.
+    secret_key: str = "development-only-secret-change-me-in-your-env-file"
     access_token_minutes: int = 60
 
     # Accounts: only these university email domains may register.
