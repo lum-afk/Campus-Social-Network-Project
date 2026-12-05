@@ -24,8 +24,8 @@ Each team member is responsible for completing and maintaining the evidence for 
 
 | ID | Requirement | Owner | Status |
 |---|---|---|---|
-| FR-01 | Identity and Account Verification | Fatima | Pending owner verification |
-| FR-02 | Community Creation and Membership | Fatima | Pending owner verification |
+| FR-01 | Identity and Account Verification | Fatima | Implemented and tested |
+| FR-02 | Community Creation and Membership | Fatima | Implemented and tested |
 | FR-03 | Publishing Posts | Fatma | Implemented and tested |
 | FR-04 | Real-Time Collaboration | Mohammed | Pending owner verification |
 | FR-05 | Audience Control and Privacy | Fatma | Implemented and tested |
@@ -39,43 +39,59 @@ Each team member is responsible for completing and maintaining the evidence for 
 
 **Owner:** Fatima
 
-**Status:** Pending owner verification
+**Status:** Implemented and tested
 
 **Implementation:**
-- TODO: Describe implementation.
+- Students register with a university email (allowed domains come from the ALLOWED_EMAIL_DOMAINS setting), verify the account with a one-time token (mock email), and log in.
+- Passwords are stored only as bcrypt hashes. Login returns a JWT that holds the user ID and expires after 60 minutes.
+- Every protected request is checked on the backend by get_current_user (401 if the token is missing, invalid or expired, or the account is unverified). require_role returns 403 for the wrong global role (student, moderator, admin).
 
 **Implementation evidence:**
-- TODO: Add code paths, functions and API endpoints.
+- backend/app/auth/ (models.py, schemas.py, service.py, router.py)
+- backend/app/core/security.py (hash_password, check_password, create_access_token, decode_access_token)
+- backend/app/core/deps.py (get_current_user, require_role)
+- Endpoints: POST /api/v1/auth/register, POST /api/v1/auth/verify, POST /api/v1/auth/login, GET /api/v1/auth/me
+- Frontend: frontend/src/auth/ (RegisterPage, VerifyPage, LoginPage, AccountBar, session.js)
 
 **Testing evidence:**
-- TODO: Add automated tests and manual testing results.
+- backend/tests/test_auth.py: 14 automated tests, all passing, including test_fr01_student_can_register_verify_and_log_in, test_fr01_unapproved_domain_is_rejected, test_fr01_password_is_stored_only_as_hash, test_fr01_invalid_credentials_are_rejected, test_fr01_unverified_user_cannot_log_in, test_fr01_expired_token_is_rejected, test_fr01_verification_token_works_only_once and test_fr01_require_role_refuses_wrong_role.
+- Manual browser testing: wrong domain rejected, register, verify, wrong password rejected, login, logout.
 
 **Related pull requests:**
-- TODO
+- #6 (backend), #8 (pages and documentation)
 
 **Known limitations:**
-- TODO
+- Email is mocked: the verification token is returned by the register response.
+- Logout is client-side, so a copied token stays valid until it expires (60 minutes).
+- There is no endpoint to change global roles.
 
 ### FR-02 — Community Creation and Membership
 
 **Owner:** Fatima
 
-**Status:** Pending owner verification
+**Status:** Implemented and tested
 
 **Implementation:**
-- TODO: Describe implementation.
+- Verified users create communities and automatically become the organizer. Communities are open (join immediately) or restricted (join request stays pending until an organizer approves or rejects it).
+- Only organizers can list, approve or reject membership requests (403 otherwise).
+- Organizers can request official status; only an admin can approve or reject it.
+- can_view_community_content decides who can see restricted community content and is used by the posts feature.
 
 **Implementation evidence:**
-- TODO: Add code paths, functions and API endpoints.
+- backend/app/communities/ (models.py, schemas.py, service.py, router.py)
+- Endpoints: /api/v1/communities, /communities/{community_id}, /communities/{community_id}/memberships, /communities/{community_id}/memberships/{user_id}, /communities/{community_id}/official-requests, /official-requests, /official-requests/{request_id}
+- Frontend: frontend/src/communities/ (CommunitiesPage, CommunityPage, OfficialRequestsPage)
 
 **Testing evidence:**
-- TODO: Add automated tests and manual testing results.
+- backend/tests/test_communities.py: 19 automated tests, all passing, including test_fr02_student_can_create_community_and_becomes_organizer, test_fr02_join_restricted_community_creates_pending_request, test_fr02_non_organizer_cannot_approve_membership_request, test_fr02_restricted_content_hidden_until_membership_approved, test_fr02_only_admin_can_decide_official_status and test_fr02_missing_community_returns_404.
+- Manual browser testing: create open and restricted communities, join, organizer approval, a non-organizer sees no organizer section, admin approves official status.
 
 **Related pull requests:**
-- TODO
+- #7 (backend), #8 (pages and documentation)
 
 **Known limitations:**
-- TODO
+- No leave community and no promoting other members to organizer.
+- Community names and descriptions are public; only the content is restricted.
 
 ### FR-03 — Publishing Posts
 
@@ -544,10 +560,10 @@ data-handling policies have not been independently verified.
 
 | Scenario | Description | Related requirements | Owner | Status |
 |---|---|---|---|---|
-| SC-01 | Registration and login | FR-01, NFR-05 | Fatima | Pending owner verification |
-| SC-02 | Community joining and approval | FR-02 | Fatima | Pending owner verification |
+| SC-01 | Registration and login | FR-01, NFR-05 | Fatima | Passed: tests/test_auth.py and manual browser test |
+| SC-02 | Community joining and approval | FR-02 | Fatima | Passed: tests/test_communities.py and manual browser test |
 | SC-03 | Post interaction | FR-06 | Fatma | Implemented and tested |
-| SC-04 | Official community approval | FR-02 | Fatima | Pending owner verification |
+| SC-04 | Official community approval | FR-02 | Fatima | Passed: test_fr02_admin_approves_official_status and manual browser test |
 | SC-05 | Load testing | NFR-01, NFR-02 | Fatma / Mohammed | Not verified |
 | SC-06 | Monitoring and restoration | NFR-03, NFR-04 | Mohammed | Pending verification |
 | SC-07 | Interface testing | NFR-07, NFR-08 | All | Functional browser checks completed for posts; formal usability and accessibility verification pending |
@@ -605,7 +621,7 @@ This is not the final test count for the complete integrated application.
 | Owner | Implementation area | Pull requests |
 |---|---|---|
 | Fatma | Posts, audience controls, likes and comments | [#9](https://github.com/lum-afk/Campus-Social-Network-Project/pull/9), [#10](https://github.com/lum-afk/Campus-Social-Network-Project/pull/10), [#11](https://github.com/lum-afk/Campus-Social-Network-Project/pull/11) |
-| Fatima | Authentication and communities | TODO: Owner confirmation |
+| Fatima | Authentication and communities | Confirmed |
 | Mohammed | Setup and real-time collaboration | TODO: Owner confirmation |
 | Salama | Moderation and AI | [#13](https://github.com/lum-afk/Campus-Social-Network-Project/pull/13), [#14](https://github.com/lum-afk/Campus-Social-Network-Project/pull/14) |
 
@@ -622,7 +638,7 @@ Other team members should record their own AI assistance where applicable.
 Each team member must complete their assigned sections and verify that the recorded evidence matches the final implementation.
 
 - [ ] Fatma — FR-03, FR-05, FR-06, US-01 and SC-03 reviewed.
-- [ ] Fatima — FR-01, FR-02, SC-01, SC-02 and SC-04 completed.
+- [x] Fatima — FR-01, FR-02, SC-01, SC-02 and SC-04 completed.
 - [ ] Mohammed — FR-04, US-02 and relevant non-functional requirements completed.
 - [ ] Salama — FR-07, FR-08, US-03 and US-04 completed.
 - [ ] Shared non-functional requirements reviewed.

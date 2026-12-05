@@ -1634,6 +1634,240 @@
           }
         }
       }
+    },
+    "/api/v1/drafts/communities": {
+      "get": {
+        "tags": [
+          "drafts"
+        ],
+        "summary": "List the communities where you can start drafts",
+        "description": "Communities where you are an approved organizer.\n\nRequired role: any logged-in user (the list is empty if you organize none).",
+        "operationId": "list_organized_communities_api_v1_drafts_communities_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OrganizedCommunity"
+                  },
+                  "type": "array",
+                  "title": "Response List Organized Communities Api V1 Drafts Communities Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in, or the token is invalid or expired"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/drafts": {
+      "get": {
+        "tags": [
+          "drafts"
+        ],
+        "summary": "List your drafts",
+        "description": "Drafts of every community you organize, newest change first.\n\nRequired role: any logged-in user (only drafts of communities you organize are listed).",
+        "operationId": "list_drafts_api_v1_drafts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DraftRead"
+                  },
+                  "type": "array",
+                  "title": "Response List Drafts Api V1 Drafts Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in, or the token is invalid or expired"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "drafts"
+        ],
+        "summary": "Start a new draft",
+        "description": "Start an empty draft (version 1) in a community you organize.\n\nRequired role: approved organizer of the community.",
+        "operationId": "create_draft_api_v1_drafts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in, or the token is invalid or expired"
+          },
+          "403": {
+            "description": "You are not an approved organizer of this community"
+          },
+          "404": {
+            "description": "Community not found"
+          },
+          "422": {
+            "description": "Invalid input, for example an empty title"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/drafts/{draft_id}": {
+      "get": {
+        "tags": [
+          "drafts"
+        ],
+        "summary": "Read one draft",
+        "description": "Read the latest saved version of a draft.\n\nRequired role: approved organizer of the draft's community.",
+        "operationId": "read_draft_api_v1_drafts__draft_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in, or the token is invalid or expired"
+          },
+          "404": {
+            "description": "Draft not found, or you are not an organizer of its community"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/drafts/{draft_id}/publish": {
+      "post": {
+        "tags": [
+          "drafts"
+        ],
+        "summary": "Publish a draft as a post",
+        "description": "Create a post from the draft and make the draft read-only.\n\nThe first publish answers 201. Publishing again answers 200 with the same post,\nso a repeated click never creates two posts.\nRequired role: approved organizer of the draft's community.",
+        "operationId": "publish_draft_api_v1_drafts__draft_id__publish_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftPublish"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftPublishResult"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Already published: the same post is returned again"
+          },
+          "401": {
+            "description": "Not logged in, or the token is invalid or expired"
+          },
+          "404": {
+            "description": "Draft not found, or you are not an organizer of its community"
+          },
+          "409": {
+            "description": "The draft changed since the version you reviewed"
+          },
+          "422": {
+            "description": "The draft is empty or longer than 2,000 visible characters"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2001,6 +2235,185 @@
         "title": "DecisionRead",
         "description": "Stored moderation decision returned by the API."
       },
+      "DraftCreate": {
+        "properties": {
+          "community_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Community Id",
+            "examples": [
+              3
+            ]
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Title",
+            "examples": [
+              "Spring robotics fair"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "community_id",
+          "title"
+        ],
+        "title": "DraftCreate",
+        "description": "Start a new draft in a community you organize."
+      },
+      "DraftPublish": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version",
+            "examples": [
+              8
+            ]
+          },
+          "audience": {
+            "$ref": "#/components/schemas/Audience",
+            "default": "community",
+            "examples": [
+              "community"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "title": "DraftPublish",
+        "description": "Publish a draft as a post. version is the version you reviewed."
+      },
+      "DraftPublishResult": {
+        "properties": {
+          "draft_id": {
+            "type": "integer",
+            "title": "Draft Id",
+            "examples": [
+              42
+            ]
+          },
+          "post_id": {
+            "type": "integer",
+            "title": "Post Id",
+            "examples": [
+              118
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/DraftStatus",
+            "examples": [
+              "published"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "draft_id",
+          "post_id",
+          "status"
+        ],
+        "title": "DraftPublishResult",
+        "description": "The post created from a draft."
+      },
+      "DraftRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "examples": [
+              42
+            ]
+          },
+          "community_id": {
+            "type": "integer",
+            "title": "Community Id",
+            "examples": [
+              3
+            ]
+          },
+          "owner_id": {
+            "type": "integer",
+            "title": "Owner Id",
+            "examples": [
+              7
+            ]
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "examples": [
+              "Spring robotics fair"
+            ]
+          },
+          "body": {
+            "type": "string",
+            "title": "Body",
+            "examples": [
+              "<p>Club meeting at 4 pm.</p>"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version",
+            "examples": [
+              7
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/DraftStatus",
+            "examples": [
+              "editing"
+            ]
+          },
+          "published_post_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published Post Id",
+            "examples": [
+              null
+            ]
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "community_id",
+          "owner_id",
+          "title",
+          "body",
+          "version",
+          "status",
+          "published_post_id",
+          "updated_at"
+        ],
+        "title": "DraftRead",
+        "description": "A draft as organizers see it."
+      },
+      "DraftStatus": {
+        "type": "string",
+        "enum": [
+          "editing",
+          "published"
+        ],
+        "title": "DraftStatus",
+        "description": "A draft is edited until it is published; after that it is read-only."
+      },
       "GlobalRole": {
         "type": "string",
         "enum": [
@@ -2309,6 +2722,31 @@
         ],
         "title": "OfficialRequestRead",
         "description": "An official status request and, once decided, the admin's decision."
+      },
+      "OrganizedCommunity": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "examples": [
+              3
+            ]
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "Robotics Club"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "OrganizedCommunity",
+        "description": "A community where you are an approved organizer, so you may start drafts there."
       },
       "PostCreate": {
         "properties": {
