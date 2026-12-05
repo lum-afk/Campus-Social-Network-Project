@@ -60,6 +60,21 @@ The demonstrated deployment runs React with Vite, FastAPI with Uvicorn, SQLite a
 
 Production HTTPS infrastructure, external email delivery and PostgreSQL are not claimed as implemented.
 
+
+## ADR-08: Shared draft design changes
+
+Compared with Assignment 1, the Draft entity adds
+title and updated_at to support identifiable announcements
+and track the most recent modification.
+
+The proposed request_id was removed because version-checked
+saves prevent stale or duplicate saves from overwriting
+the current draft.
+
+Collaboration rooms are maintained in memory, reducing
+deployment complexity but limiting live collaboration
+to a single backend process.
+
 ## Differences from the original blueprint
 
 | Planned design | Current implementation |
