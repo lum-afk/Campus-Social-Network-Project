@@ -1,0 +1,33 @@
+/* Styles for the drafts pages. Shared form and button styles come from posts.css. */
+
+.draft-list {
+  padding-left: 1.2rem;
+  line-height: 2;
+}
+
+.draft-status {
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  background: #e8eef3;
+  color: #2b4256;
+}
+
+.draft-status.refused {
+  background: #fdecea;
+  color: #8a1c12;
+}
+
+.draft-banner {
+  padding: 0.75rem;
+  border-radius: 8px;
+  background: #fff4e5;
+  color: #6b4100;
+}
+
+.draft-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 1rem;
+}
