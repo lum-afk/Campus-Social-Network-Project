@@ -83,7 +83,24 @@ def decide_report(
     return service.decide_report(session, user, report_id, data)
 
 
-@router.post("/appeals", status_code=201, response_model=AppealRead)
+@router.post(
+    "/appeals",
+    status_code=201,
+    response_model=AppealRead,
+    summary="Appeal a content hiding decision",
+    description=(
+        "Verified affected authors may appeal a hiding decision within seven days. "
+        "Only one appeal per decision is allowed. Appeals are automatically escalated "
+        "when no independent verified moderator is available."
+    ),
+    responses={
+        401: {"description": "Authentication required"},
+        403: {"description": "Only the verified affected author may appeal"},
+        404: {"description": "Decision, report or content not found"},
+        409: {"description": "Decision is not a hiding decision or already has an appeal"},
+        422: {"description": "Invalid appeal data or seven-day deadline exceeded"},
+    },
+)
 def create_appeal(
     data: AppealCreate,
     session: Session = Depends(get_session),
@@ -92,19 +109,60 @@ def create_appeal(
     return service.create_appeal(session, user, data)
 
 
-@router.get("/appeals", response_model=list[AppealRead])
+@router.get(
+    "/appeals",
+    response_model=list[AppealRead],
+    summary="List appeals visible to the current user",
+    description=(
+        "Verified moderators can list all appeals. Verified administrators can "
+        "list escalated appeals and their own appeals. Other authenticated users "
+        "can list only their own appeals."
+    ),
+    responses={
+        401: {"description": "Authentication required"},
+    },
+)
 def list_appeals(session: Session = Depends(get_session), user: User = Depends(get_current_user)):
     return service.list_appeals(session, user)
 
 
-@router.get("/decisions/mine", response_model=list[DecisionRead])
+@router.get(
+    "/decisions/mine",
+    response_model=list[DecisionRead],
+    summary="List hiding decisions affecting my content",
+    description=(
+        "Returns hiding decisions affecting posts or comments authored by the authenticated user."
+    ),
+    responses={
+        401: {"description": "Authentication required"},
+        404: {"description": "Associated report or content not found"},
+    },
+)
 def list_my_decisions(
     session: Session = Depends(get_session), user: User = Depends(get_current_user)
 ):
     return service.list_my_decisions(session, user)
 
 
-@router.patch("/appeals/{appeal_id}", response_model=AppealResolutionRead)
+@router.patch(
+    "/appeals/{appeal_id}",
+    response_model=AppealResolutionRead,
+    summary="Review or escalate an appeal",
+    description=(
+        "Verified independent moderators review pending appeals. Verified "
+        "independent administrators review escalated appeals. The original "
+        "moderator and appellant cannot review the appeal. An overturned "
+        "decision restores hidden content only when no other active hiding "
+        "decision prevents restoration."
+    ),
+    responses={
+        401: {"description": "Authentication required"},
+        403: {"description": "Reviewer role or independence requirement not satisfied"},
+        404: {"description": "Appeal, associated report or content not found"},
+        409: {"description": "Appeal already resolved or already escalated"},
+        422: {"description": "Invalid appeal ID or review data"},
+    },
+)
 def review_appeal(
     appeal_id: int,
     data: AppealReviewCreate,

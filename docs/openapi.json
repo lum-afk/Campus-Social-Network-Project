@@ -1422,7 +1422,8 @@
         "tags": [
           "moderation"
         ],
-        "summary": "List Appeals",
+        "summary": "List appeals visible to the current user",
+        "description": "Verified moderators can list all appeals. Verified administrators can list escalated appeals and their own appeals. Other authenticated users can list only their own appeals.",
         "operationId": "list_appeals_api_v1_moderation_appeals_get",
         "responses": {
           "200": {
@@ -1438,6 +1439,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Authentication required"
           }
         },
         "security": [
@@ -1450,7 +1454,8 @@
         "tags": [
           "moderation"
         ],
-        "summary": "Create Appeal",
+        "summary": "Appeal a content hiding decision",
+        "description": "Verified affected authors may appeal a hiding decision within seven days. Only one appeal per decision is allowed. Appeals are automatically escalated when no independent verified moderator is available.",
         "operationId": "create_appeal_api_v1_moderation_appeals_post",
         "requestBody": {
           "content": {
@@ -1473,15 +1478,20 @@
               }
             }
           },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Only the verified affected author may appeal"
+          },
+          "404": {
+            "description": "Decision, report or content not found"
+          },
+          "409": {
+            "description": "Decision is not a hiding decision or already has an appeal"
+          },
           "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
+            "description": "Invalid appeal data or seven-day deadline exceeded"
           }
         },
         "security": [
@@ -1496,7 +1506,8 @@
         "tags": [
           "moderation"
         ],
-        "summary": "List My Decisions",
+        "summary": "List hiding decisions affecting my content",
+        "description": "Returns hiding decisions affecting posts or comments authored by the authenticated user.",
         "operationId": "list_my_decisions_api_v1_moderation_decisions_mine_get",
         "responses": {
           "200": {
@@ -1512,6 +1523,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Associated report or content not found"
           }
         },
         "security": [
@@ -1526,7 +1543,8 @@
         "tags": [
           "moderation"
         ],
-        "summary": "Review Appeal",
+        "summary": "Review or escalate an appeal",
+        "description": "Verified independent moderators review pending appeals. Verified independent administrators review escalated appeals. The original moderator and appellant cannot review the appeal. An overturned decision restores hidden content only when no other active hiding decision prevents restoration.",
         "operationId": "review_appeal_api_v1_moderation_appeals__appeal_id__patch",
         "security": [
           {
@@ -1565,15 +1583,20 @@
               }
             }
           },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Reviewer role or independence requirement not satisfied"
+          },
+          "404": {
+            "description": "Appeal, associated report or content not found"
+          },
+          "409": {
+            "description": "Appeal already resolved or already escalated"
+          },
           "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
+            "description": "Invalid appeal ID or review data"
           }
         }
       }
