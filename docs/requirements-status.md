@@ -54,8 +54,16 @@ Each team member is responsible for completing and maintaining the evidence for 
 - Frontend: frontend/src/auth/ (RegisterPage, VerifyPage, LoginPage, AccountBar, session.js)
 
 **Testing evidence:**
-- backend/tests/test_auth.py: 14 automated tests, all passing, including test_fr01_student_can_register_verify_and_log_in, test_fr01_unapproved_domain_is_rejected, test_fr01_password_is_stored_only_as_hash, test_fr01_invalid_credentials_are_rejected, test_fr01_unverified_user_cannot_log_in, test_fr01_expired_token_is_rejected, test_fr01_verification_token_works_only_once and test_fr01_require_role_refuses_wrong_role.
-- Manual browser testing: wrong domain rejected, register, verify, wrong password rejected, login, logout.
+
+Final integrated verification at commit `58fd59f`:
+
+- Backend: 199 automated tests passed in 53.48 seconds.
+- Ruff linting passed; all 64 files were correctly formatted.
+- Frontend ESLint and Prettier checks passed.
+- Vite production build succeeded.
+- npm reported zero vulnerabilities.
+- Locked backend dependencies and frontend dependencies installed successfully in a separate verification worktree.
+- The frontend bundle-size warning remains a documented, non-blocking limitation.
 
 **Related pull requests:**
 - #6 (backend), #8 (pages and documentation)
