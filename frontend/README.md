@@ -79,6 +79,12 @@ frontend/
     │   ├── CommunitiesPage.jsx
     │   ├── CommunityPage.jsx
     │   └── OfficialRequestsPage.jsx
+    ├── drafts/
+    │   ├── DraftsPage.jsx
+    │   ├── DraftEditorPage.jsx
+    │   ├── useDraftSocket.js
+    │   ├── draftState.js
+    │   └── drafts.css
     └── posts/
         ├── FeedPage.jsx
         ├── PostCard.jsx
@@ -103,6 +109,8 @@ Application routes are defined in `src/App.jsx` using React Router.
 | `/communities/:communityId` | CommunityPage        | View and manage a specific community                |
 | `/official-requests`        | OfficialRequestsPage | Administrator review of official community requests |
 | `/feed`                     | FeedPage             | Campus feed and post interactions                   |
+| `/drafts`                   | DraftsPage           | Organizers create and list announcement drafts      |
+| `/drafts/:draftId`          | DraftEditorPage      | Edit a draft live with other organizers, publish it |
 
 Protected backend operations require an authenticated user with the appropriate permissions.
 
@@ -224,7 +232,16 @@ Contains styling for the feed, rich-text editor, publishing form, post cards, ed
 
 Owner: Mohammed
 
-TODO: Document final frontend components, routes, WebSocket integration and conflict-handling behavior.
+Organizers of a community prepare an announcement together and see each other's saves without reloading (FR-04, US-02). The message formats are in [`docs/websocket.md`](../docs/websocket.md).
+
+| File                  | What it does                                                                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `DraftsPage.jsx`      | Lists your drafts and creates a new one in a community you organize (REST).                                                          |
+| `DraftEditorPage.jsx` | The editor: reuses `RichTextEditor`, saves over the WebSocket, publishes through REST with an audience choice.                       |
+| `useDraftSocket.js`   | Custom hook that keeps one WebSocket open (token in `?token=`), reconnects with growing waits after a drop, and closes on page exit. |
+| `draftState.js`       | One plain function that decides what each server message does to the editor, so every rule is in one place.                          |
+
+**Conflicts:** a save sends the version it started from. If someone saved first, the server refuses it and nothing is overwritten. A newer version replaces your text only when you have no unsaved changes; otherwise a banner offers **Use latest version**. A refused user (not an organizer) sees only "You may not edit this draft."
 
 ### 7.4 Moderation and Appeals
 

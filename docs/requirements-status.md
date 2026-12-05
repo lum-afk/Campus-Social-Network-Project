@@ -27,7 +27,7 @@ Each team member is responsible for completing and maintaining the evidence for 
 | FR-01 | Identity and Account Verification | Fatima | Implemented and tested |
 | FR-02 | Community Creation and Membership | Fatima | Implemented and tested |
 | FR-03 | Publishing Posts | Fatma | Implemented and tested |
-| FR-04 | Real-Time Collaboration | Mohammed | Pending owner verification |
+| FR-04 | Real-Time Collaboration | Mohammed | Implemented and tested |
 | FR-05 | Audience Control and Privacy | Fatma | Implemented and tested |
 | FR-06 | Likes and Comments | Fatma | Implemented and tested |
 | FR-07 | Reporting, Moderation, and Appeals | Salama | Implemented and tested locally |
@@ -181,22 +181,51 @@ Only authors can edit or delete their own posts. Deletion changes the post statu
 
 **Owner:** Mohammed
 
-**Status:** Pending owner verification
+**Status:** Implemented and tested
+
+**Architecture component:** C5 — Draft Collaboration
 
 **Implementation:**
-- TODO: Describe implementation.
+- Approved organizers of a community create, list, read and publish announcement drafts over REST. Everyone else gets 403 when creating and 404 when reading (the same answer as a missing draft).
+- Saving happens over a WebSocket. Each save names the version it started from, and the database saves it only if the draft is still at that version (one conditional `UPDATE ... WHERE version = N`), so two simultaneous saves can never both win.
+- A successful save is broadcast to every organizer connected to the draft (`draft.saved`); an outdated save gets `draft.conflict` with the newer text, and nothing is overwritten.
+- Joining sends the latest version (`draft.state`), so a reconnect continues from the newest saved text. The page reconnects by itself with backoff and jitter.
+- Receivers are checked again before every update, so a user who loses access while connected is disconnected (1008) and receives no further text.
+- Draft text is cleaned with the shared nh3 allow-list (at most 2,000 visible characters). Publishing creates the post and marks the draft published in one step; publishing twice returns the same post, and a published draft is read-only.
 
 **Implementation evidence:**
-- TODO: Add code paths, functions, REST endpoints and WebSocket channels.
+- [Draft models](../backend/app/drafts/models.py), [schemas](../backend/app/drafts/schemas.py), [service](../backend/app/drafts/service.py), [REST router](../backend/app/drafts/router.py)
+- [WebSocket endpoint](../backend/app/drafts/ws.py) and [room manager](../backend/app/drafts/rooms.py)
+- [WebSocket contract](websocket.md): connecting, every message with an example, errors, close codes
+- Frontend: [useDraftSocket hook](../frontend/src/drafts/useDraftSocket.js), [editor rules](../frontend/src/drafts/draftState.js), [Drafts page](../frontend/src/drafts/DraftsPage.jsx), [Draft editor page](../frontend/src/drafts/DraftEditorPage.jsx)
+
+**API endpoints:**
+
+| Method | Endpoint |
+|---|---|
+| GET | /api/v1/drafts/communities |
+| POST | /api/v1/drafts |
+| GET | /api/v1/drafts |
+| GET | /api/v1/drafts/{draft_id} |
+| POST | /api/v1/drafts/{draft_id}/publish |
+| WebSocket | /api/v1/drafts/{draft_id}/events?token=… |
 
 **Testing evidence:**
-- TODO: Add automated tests and manual testing results.
+- `backend/tests/test_drafts_api.py`: 15 tests (create, list, read, publish, and 401, 403, 404, 409, 422 refusals; publishing twice returns the same post).
+- `backend/tests/test_drafts_ws.py`: 13 tests with real WebSocket connections (see US-02 below and [websocket.md Section 5](websocket.md)).
+- `backend/tests/test_draft_rooms.py`: 5 tests of the room manager (dropped connections, lost access).
+- `backend/tests/test_server_websocket.py`: connects to the real uvicorn server, the way a browser does.
+- Breaking the access re-check or the version check on purpose makes the tests fail.
+- Manual browser test with two users on the real server: live update without reload, conflict that overwrote nothing, "Use latest version", reconnect after the server restarted, publish, refused member.
 
 **Related pull requests:**
-- TODO
+- [#18](https://github.com/lum-afk/Campus-Social-Network-Project/pull/18) (backend), [#19](https://github.com/lum-afk/Campus-Social-Network-Project/pull/19) (frontend)
 
 **Known limitations:**
-- TODO
+- One backend process: the rooms live in memory, so several processes would need a message broker.
+- Whole-text saves, not character-by-character co-editing (not required by the brief); a conflict is resolved by loading the newer version and saving again.
+- There is no endpoint yet to promote a member to organizer (FR-02 limitation), so the second organizer for the demo comes from the demo-data script.
+- The token travels in the WebSocket URL and may appear in server logs; tokens expire after 60 minutes.
 
 ### FR-05 — Audience Control and Privacy
 
@@ -474,13 +503,16 @@ Manual browser testing verified post creation, audience selection and access res
 
 **Related requirement:** FR-04
 
-**Status:** Pending owner verification
+**Status:** Implemented and tested
 
-- TODO: Document real-time updates.
-- TODO: Document unauthorized editing tests.
-- TODO: Document outdated edit detection.
-- TODO: Document reconnection and latest-version retrieval.
-- TODO: Add implementation and testing evidence.
+| Acceptance criterion | Evidence | Result |
+|---|---|---|
+| 1. When one authorized collaborator saves, the other receives the update in real time | `test_fr04_a_save_reaches_every_connected_organizer_live`; manual two-user browser test | Passed |
+| 2. An unauthorized user cannot edit the draft | `test_fr04_connection_without_token_is_refused`, `test_fr04_connection_with_bad_token_is_refused`, `test_fr04_member_who_is_not_organizer_is_refused`, `test_fr04_user_who_loses_access_stops_receiving_and_is_disconnected`, `test_fr04_member_who_is_not_organizer_cannot_create_draft` | Passed |
+| 3. An outdated edit is detected and does not silently overwrite newer content | `test_fr04_a_save_from_an_old_version_gets_a_conflict`, `test_fr04_publishing_an_outdated_version_is_refused`; manual browser test | Passed |
+| 4. After reconnecting, the latest saved version is retrieved | `test_fr04_reconnecting_continues_from_the_latest_version`; manual test restarting the server | Passed |
+
+Demo: log in as Amal and Bilal (see the README's demo accounts), open **Drafts → Spring robotics fair** in two browsers and save in one.
 
 ### US-03 — Student Requesting an AI Summary
 
@@ -524,14 +556,14 @@ The owners below are proposed verification responsibilities and may be adjusted 
 |---|---|---|---|
 | NFR-01 | 95% of post creation and retrieval requests within 3 seconds with 50 concurrent users | Fatma / Mohammed | Not verified under load |
 | NFR-02 | Support 500 registered users and 50 concurrent users while meeting the performance target | Mohammed | Pending verification |
-| NFR-03 | 99% monthly availability excluding scheduled maintenance | Mohammed | Not measured in local development |
-| NFR-04 | Daily backups and restoration within 4 hours | Mohammed | Pending verification |
+| NFR-03 | 99% monthly availability excluding scheduled maintenance | Mohammed | Not verified: the first release runs on a local machine with no public hosting (optional in the brief), so availability over a month cannot be measured. Kept as a target for a hosted release |
+| NFR-04 | Daily backups and restoration within 4 hours | Mohammed | Not implemented: no hosting, so no scheduled backups. The data is one SQLite file (`backend/sila.db`) that can be copied to back it up and copied back to restore it |
 | NFR-05 | Secure password hashing, protected functions and production HTTPS | Fatima / All | Pending full verification; post ownership and access tests passed |
 | NFR-06 | Restricted community privacy and authorized AI input | Fatma / Salama | Post privacy and authorized AI input verified by local automated tests |
 | NFR-07 | At least 4 of 5 first-time users create a post and select its audience without assistance | Fatma | Formal usability study not yet recorded |
 | NFR-08 | Keyboard navigation and WCAG 2.2 AA text contrast | All | Full accessibility evaluation not yet recorded |
 | NFR-09 | Moderation decisions recorded with actor, action, target and timestamp | Salama | Implemented: moderator ID, action, report-linked target and creation timestamp; verified by `test_moderation_decision_audit_record` |
-| NFR-10 | 95% of saved draft updates delivered within 2 seconds with 10 active collaborators | Mohammed | Pending load-test evidence |
+| NFR-10 | 95% of saved draft updates delivered within 2 seconds with 10 active collaborators | Mohammed | Verified locally: `uv run python -m scripts.measure_draft_latency` connects 10 organizers to the real server and makes 50 saves (500 deliveries). 95% arrived within about 3 ms (slowest about 5 ms) in repeated runs on one laptop. The script reads connections one after another, so the times are an upper bound |
 
 ### NFR-06 — Post Privacy Evidence
 
@@ -565,7 +597,7 @@ data-handling policies have not been independently verified.
 | SC-03 | Post interaction | FR-06 | Fatma | Implemented and tested |
 | SC-04 | Official community approval | FR-02 | Fatima | Passed: test_fr02_admin_approves_official_status and manual browser test |
 | SC-05 | Load testing | NFR-01, NFR-02 | Fatma / Mohammed | Not verified |
-| SC-06 | Monitoring and restoration | NFR-03, NFR-04 | Mohammed | Pending verification |
+| SC-06 | Monitoring and restoration | NFR-03, NFR-04 | Mohammed | Not applicable to the local first release (no hosting); see NFR-03 and NFR-04 |
 | SC-07 | Interface testing | NFR-07, NFR-08 | All | Functional browser checks completed for posts; formal usability and accessibility verification pending |
 
 ### SC-03 — Post Interaction Evidence
@@ -622,12 +654,14 @@ This is not the final test count for the complete integrated application.
 |---|---|---|
 | Fatma | Posts, audience controls, likes and comments | [#9](https://github.com/lum-afk/Campus-Social-Network-Project/pull/9), [#10](https://github.com/lum-afk/Campus-Social-Network-Project/pull/10), [#11](https://github.com/lum-afk/Campus-Social-Network-Project/pull/11) |
 | Fatima | Authentication and communities | Confirmed |
-| Mohammed | Setup and real-time collaboration | TODO: Owner confirmation |
+| Mohammed | Setup, real-time collaboration and demo data | [#4](https://github.com/lum-afk/Campus-Social-Network-Project/pull/4), [#5](https://github.com/lum-afk/Campus-Social-Network-Project/pull/5), [#18](https://github.com/lum-afk/Campus-Social-Network-Project/pull/18), [#19](https://github.com/lum-afk/Campus-Social-Network-Project/pull/19), [#22](https://github.com/lum-afk/Campus-Social-Network-Project/pull/22) |
 | Salama | Moderation and AI | [#13](https://github.com/lum-afk/Campus-Social-Network-Project/pull/13), [#14](https://github.com/lum-afk/Campus-Social-Network-Project/pull/14) |
 
 ## 9. AI Assistance
 
 ChatGPT assisted Fatma with implementation guidance, code drafting, debugging, automated test development and documentation preparation. The implementation was run locally, automated tests were executed, and the main features were manually tested through the browser.
+
+Claude Code assisted Mohammed with the setup, the draft collaboration backend and frontend, the demo-data script, the NFR-10 measurement and this evidence. Every change was reviewed, the automated tests and linters were run, and the collaboration feature was tested live with two users in the browser. Commit messages and pull requests record the AI assistance.
 
 ChatGPT assisted Salama with implementation guidance, code drafting, debugging, and automated tests. The moderation and AI features were tested locally using automated tests and manual browser workflows.
 
@@ -639,7 +673,7 @@ Each team member must complete their assigned sections and verify that the recor
 
 - [ ] Fatma — FR-03, FR-05, FR-06, US-01 and SC-03 reviewed.
 - [x] Fatima — FR-01, FR-02, SC-01, SC-02 and SC-04 completed.
-- [ ] Mohammed — FR-04, US-02 and relevant non-functional requirements completed.
+- [x] Mohammed — FR-04, US-02, NFR-03, NFR-04, NFR-10 and SC-06 completed.
 - [x] Salama — FR-07, FR-08, US-03 and US-04 completed.
 - [ ] Shared non-functional requirements reviewed.
 - [ ] Final integration and fresh-clone testing recorded.
