@@ -13,6 +13,7 @@ from app.communities.router import router as communities_router
 from app.core.database import create_tables
 from app.core.errors import server_error_handler, validation_error_handler
 from app.drafts.router import router as drafts_router
+from app.drafts.ws import router as drafts_ws_router
 from app.moderation.router import router as moderation_router
 from app.posts.router import router as posts_router
 
@@ -43,3 +44,4 @@ app.include_router(moderation_router, prefix="/api/v1")
 
 app.include_router(ai_router, prefix="/api/v1")
 app.include_router(drafts_router, prefix="/api/v1")
+app.include_router(drafts_ws_router, prefix="/api/v1")
