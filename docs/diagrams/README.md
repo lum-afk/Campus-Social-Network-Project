@@ -1,29 +1,49 @@
-# Assignment 2 diagram sources
+# Sila — Architecture Diagram Sources
 
-These diagrams describe the planned Assignment 2 system, not the implemented PoC.
+## Assignment 2 — Architecture as Built
 
-## Canva source and report figures
+The updated architecture diagrams describe the implemented Sila system at commit `78f8fd3`.
 
-[Sila diagrams — editable Canva source](https://canva.link/mnbu5ng6gg0l7hs)
+### Editable diagram sources
 
-The link was accessible without signing in when checked on 15 October 2026, so the teaching team can view the design. Its current guest access also permits editing; no sharing permissions were changed.
+- [Editable PowerPoint architecture diagrams](assignment-2-architecture.pptx)
+- [C4 system context](assignment-2-context.mmd)
+- [C4 container diagram](assignment-2-containers.mmd)
+- [C4 backend component diagram](assignment-2-components.mmd)
+- [Entity relationship diagram](assignment-2-data-model.mmd)
+- [Local deployment diagram](assignment-2-deployment.mmd)
 
-The following PNG files are the exact images embedded in [the report PDF](../report/Sila-Assignment-1.pdf). They were extracted without image conversion from the same Google Docs revision on 15 October 2026. The PNGs are static exports; use Canva to edit the original figures.
+### Architecture decisions
+
+[Architecture Decision Records](../adr/001-architecture-as-built.md)
+
+The updated architecture reflects:
+
+- React frontend and FastAPI backend.
+- SQLite persistence using SQLModel.
+- REST API communication.
+- Authentication and role-based access control.
+- Moderation and appeal audit records.
+- Configurable AI summarization tested with LM Studio.
+
+Real-time collaboration is not represented as implemented in this snapshot and requires confirmation against the final submission.
+
+## Assignment 1 — Historical Design
+
+The original Assignment 1 diagrams are retained for comparison with the implemented architecture.
+
+[Original editable Canva diagrams](https://canva.link/mnbu5ng6gg0l7hs)
+
+[Original Assignment 1 report](../report/Sila-Assignment-1.pdf)
 
 | File | Figure |
-| --- | --- |
+|---|---|
 | `c4-context.png` | C4 system context |
-| `c4-containers.png` | React, FastAPI, PostgreSQL, and external services |
-| `c4-components.png` | Backend components C1–C7 |
-| `collaboration-sequence.png` | Saved draft updates and conflict handling |
-| `er-users-communities.png` | ER 5A: users and communities |
-| `er-publishing.png` | ER 5B: posts, drafts, comments, and likes |
-| `er-moderation-appeals.png` | ER 5C: reports, decisions, appeals, and audit records |
+| `c4-containers.png` | Planned container architecture |
+| `c4-components.png` | Planned backend components |
+| `collaboration-sequence.png` | Planned collaboration workflow |
+| `er-users-communities.png` | Users and communities |
+| `er-publishing.png` | Publishing and interactions |
+| `er-moderation-appeals.png` | Moderation and appeals |
 
-## Supplementary editable Mermaid files
-
-- `assignment-2-deployment.mmd`: React, one FastAPI process, PostgreSQL, and external services from Section 2.2.
-- `assignment-2-data-model.mmd`: the 12 core entities and relationships in Section 2.6. Field types explain the model rather than specifying a SQL schema. Each report targets exactly one post or comment; the two optional lines alone cannot express that rule. Audit targets use `target_type` and `target_id` as recorded references.
-- `canva-changes.md`: the original diagram change checklist and its verification status.
-
-Login sessions and email verification need supporting account records but are outside this core ER diagram. Save retry tracking is described in Section 2.4 without a separate entity here.
+These historical figures represent the original design rather than the current implementation.

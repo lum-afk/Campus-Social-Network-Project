@@ -1,0 +1,17 @@
+flowchart TB
+    Users["Students, organizers, moderators and administrators"]
+
+    subgraph SILA["Sila system boundary"]
+        WEB["React frontend<br/>Vite and React Router"]
+        API["FastAPI backend<br/>Python 3.13"]
+        DB[("SQLite database<br/>sila.db")]
+
+        WEB -->|REST API, JSON and JWT Bearer tokens| API
+        API -->|SQLModel queries and transactions| DB
+    end
+
+    AI["Optional OpenAI-compatible LLM provider<br/>LM Studio tested locally"]
+
+    Users -->|Browser interaction| WEB
+    API -->|Authorized discussion text via HTTP API| AI
+    AI -->|Generated summary| API
