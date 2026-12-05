@@ -85,15 +85,23 @@ frontend/
     │   ├── useDraftSocket.js
     │   ├── draftState.js
     │   └── drafts.css
-    └── posts/
-        ├── FeedPage.jsx
-        ├── PostCard.jsx
-        ├── PostForm.jsx
-        ├── RichTextEditor.jsx
-        └── posts.css
+    ├── posts/
+    │   ├── FeedPage.jsx
+    │   ├── PostCard.jsx
+    │   ├── PostForm.jsx
+    │   ├── RichTextEditor.jsx
+    │   └── posts.css
+    ├── moderation/
+    │   ├── ModerationPage.jsx
+    │   ├── ReportButton.jsx
+    │   ├── ReasonForm.jsx
+    │   └── moderation.css
+    └── ai/
+        ├── DiscussionSummary.jsx
+        └── summary.css
 ```
 
-Additional feature directories and routes should be documented by their respective owners when collaboration, moderation and AI integration are finalized.
+The frontend is organized by feature. AI summarization is integrated into the post discussion interface rather than exposed as a separate application route.
 
 ## 5. Application Routing
 
@@ -109,6 +117,7 @@ Application routes are defined in `src/App.jsx` using React Router.
 | `/communities/:communityId` | CommunityPage        | View and manage a specific community                |
 | `/official-requests`        | OfficialRequestsPage | Administrator review of official community requests |
 | `/feed`                     | FeedPage             | Campus feed and post interactions                   |
+| `/moderation`               | ModerationPage       | Reports, moderation decisions and appeals           |
 | `/drafts`                   | DraftsPage           | Organizers create and list announcement drafts      |
 | `/drafts/:draftId`          | DraftEditorPage      | Edit a draft live with other organizers, publish it |
 
@@ -247,13 +256,35 @@ Organizers of a community prepare an announcement together and see each other's 
 
 Owner: Salama
 
-TODO: Document final reporting, moderation and appeal interfaces.
+Implements FR-07 and US-04 through reporting controls and a dedicated moderation and appeals page.
+
+| File                 | Responsibility                                                                           |
+| -------------------- | ---------------------------------------------------------------------------------------- |
+| `ModerationPage.jsx` | Displays moderation decisions, pending reports and appeals according to the user's role. |
+| `ReportButton.jsx`   | Allows users to report posts and comments with a reason.                                 |
+| `ReasonForm.jsx`     | Shared form for submitting reports, decisions and appeal reasons.                        |
+| `moderation.css`     | Styles the moderation and reporting interface.                                           |
+
+The `/moderation` route allows users to view their hiding decisions and submit appeals within seven days. Moderators can dismiss reports, hide content, uphold or overturn appeals, or escalate appeals to administrators. Administrators review escalated appeals.
+
+The backend enforces permissions and independent appeal review. Successful actions refresh the displayed data, and failures are communicated through error messages.
 
 ### 7.5 AI Discussion Summarization
 
 Owner: Salama
 
-TODO: Document the summary interface, AI labeling and provider failure handling.
+Implements FR-08 and US-03 through the discussion summary component integrated into the feed.
+
+| File                    | Responsibility                                                         |
+| ----------------------- | ---------------------------------------------------------------------- |
+| `DiscussionSummary.jsx` | Requests, validates, displays, regenerates and dismisses AI summaries. |
+| `summary.css`           | Styles the summary interface.                                          |
+
+The component calls `POST /api/v1/posts/{post_id}/summary` through the shared API client. It validates the response's post identifier, AI-generated flag and non-empty summary text.
+
+Loading indicators, accessible status messages and error alerts communicate the request state. Generated summaries are explicitly labelled as AI-generated and include an accuracy warning.
+
+If the AI provider is unavailable, users can continue reading the original discussion. No separate frontend route is required.
 
 ## 8. Posts API Integration
 
